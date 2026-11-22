@@ -13,10 +13,14 @@ function useIsWide() {
   const q = "(min-width: 768px)"
   const [wide, setWide] = useState(() => window.matchMedia(q).matches)
   useEffect(() => {
-    const m = window.matchMedia(q)
-    const on = () => setWide(m.matches)
-    m.addEventListener("change", on)
-    return () => m.removeEventListener("change", on)
+    const update = () => setWide(document.documentElement.clientWidth >= 768)
+    const observer = new ResizeObserver(update)
+    observer.observe(document.documentElement)
+    window.addEventListener("resize", update)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener("resize", update)
+    }
   }, [])
   return wide
 }
@@ -34,6 +38,7 @@ function initialDemoHistory() {
 
 export default function App() {
   const wide = useIsWide()
+  const [stageScale, setStageScale] = useState(1)
   const [status, setStatus] = useState<Status>("disconnected")
   const [readings, setReadings] = useState<Reading[]>([])
   const [demoAngle, setDemoAngle] = useState(DEMO_START_ANGLE) // 센서 없을 때 슬라이더 값
@@ -47,6 +52,17 @@ export default function App() {
   const holdStart = useRef<number | null>(null)
   const prevAngle = useRef(0)
   const [swirl, setSwirl] = useState(0)
+
+  useEffect(() => {
+    const resize = () => {
+      const width = wide ? 1440 : 390
+      const height = wide ? 1080 : 844
+      setStageScale(Math.min(1, window.innerWidth / width, window.innerHeight / height))
+    }
+    resize()
+    window.addEventListener("resize", resize)
+    return () => window.removeEventListener("resize", resize)
+  }, [wide])
 
   const connected = status === "connected"
   const raw = connected ? readings.at(-1)?.value ?? 0 : demoAngle
@@ -109,7 +125,7 @@ export default function App() {
 
   const items: DataItem[] = [
     { label: "기울기", value: fmt(smooth), ratio: Math.abs(smooth) / 45 },
-    { label: "입자 개수", value: Math.round(nearest.particles * (0.27 + 0.73 * form)).toLocaleString(), ratio: 0.27 + 0.73 * form },
+    { label: "입자 개수", value: Math.round(Math.min(nearest.particles, wide ? nearest.particles : 8000) * (0.27 + 0.73 * form)).toLocaleString(), ratio: 0.27 + 0.73 * form },
     { label: "고리 밀도", value: `${Math.round(nearest.ringDensity * form * 100)}%`, ratio: nearest.ringDensity * form },
     { label: "떨어진 거리", value: fmt(distance), ratio: 1 - Math.min(distance, 10) / 10 },
   ]
@@ -189,14 +205,14 @@ export default function App() {
         <span className="t-label-en">TELEMETRY</span>
         {wide && <span className="t-label-en">NOW</span>}
       </div>
-      <Telemetry values={values} found={isStar} vertical={wide} />
+      <Telemetry values={values} found={isStar} level={level} vertical={wide} />
       {wide && <span className="t-label-en telemetry-bottom">-60S</span>}
     </section>
   )
 
   const dial = (
     <div className="dial-wrap">
-      <ArcDial angle={smooth} compact={!wide} />
+      <ArcDial angle={smooth} level={level} compact={!wide} />
       {!connected && (
         <label className="demo">
           <span className="t-label-en">DEMO</span>
@@ -207,7 +223,16 @@ export default function App() {
   )
 
   return (
-    <div className={`app ${wide ? "is-wide" : "is-mobile"}`} style={{ ["--level" as string]: level }}>
+    <div className="app-viewport" style={{ ["--level" as string]: level }}>
+      <div
+        className="stage-frame"
+        style={{
+          ["--stage-width" as string]: `${wide ? 1440 : 390}px`,
+          ["--stage-height" as string]: `${wide ? 1080 : 844}px`,
+          ["--stage-scale" as string]: stageScale,
+        }}
+      >
+      <div className={`app ${wide ? "is-wide" : "is-mobile"}`}>
       <Header status={status} onSensor={onSensor} onZero={() => setOffset(raw)} onDex={() => setDexOpen(true)} compact={!wide} />
       {wide ? (
         <main className="web-grid">
@@ -259,6 +284,8 @@ export default function App() {
         </div>
       )}
       {targetFound && <div className="found-toast t-label-en">FOUND  {target.name}</div>}
+      </div>
+      </div>
     </div>
   )
 }

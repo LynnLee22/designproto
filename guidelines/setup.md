@@ -4,7 +4,7 @@
 
 - React 19 + TypeScript + Vite + Tailwind CSS v4 (Figma Make 기본 구조). shadcn 등 UI 라이브러리는 쓰지 않는다.
 - `@supabase/supabase-js` v2.
-- 다이얼, 그래프는 SVG, 입자 천체는 `<canvas>` 2D로 직접 그린다(라이브러리 없음). 점 수가 많으므로 매 프레임 `requestAnimationFrame` 한 번에 그린다.
+- 다이얼은 SVG, 텔레메트리와 입자 천체는 `<canvas>` 2D로 직접 그린다(라이브러리 없음). 매 프레임 `requestAnimationFrame`으로 애니메이션한다.
 
 ## 스타일 파일
 
@@ -26,7 +26,7 @@ src/
     TodayTarget.tsx
     CelestialOrb.tsx    // canvas, Dust ↔ Star
     PlanetHUD.tsx       // 찾은 상태 디테일
-    Telemetry.tsx      // 텔레메트리 그래프 (SVG)
+    Telemetry.tsx      // 텔레메트리 그래프 (Canvas)
     ArcDial.tsx         // 원호 다이얼 (SVG)
     ConnectionControl.tsx
   App.tsx               // AppShell + 상태

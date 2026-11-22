@@ -13,6 +13,8 @@ export type PlanetCloud = {
   dust: Float32Array // 먼지 상태 좌표
   dustAlpha: Float32Array
   order: Uint32Array // 섞인 순서 (점 수를 줄일 때 앞에서부터 그림)
+  motionType: Uint8Array // 0 flow, 1 sphere, 2 ring
+  motion: Float32Array // 12 values per point, interpreted by motionType
 }
 
 export const COLORS = ["#F2EFE8", "#F77E0D", "#99A57D", "#EB4604", "#FFD9A8"]
@@ -36,7 +38,8 @@ const L = (() => {
   return v.map((a) => a / m)
 })()
 
-type Push = (x: number, y: number, a: number, c: number) => void
+type MotionSpec = { type: number; values: number[] }
+type Push = (x: number, y: number, a: number, c: number, motion?: MotionSpec) => void
 type Ctx = { R: () => number; g: () => number; push: Push; v: number }
 
 const shade = (X: number, Y: number, Z: number) => 0.18 + 0.82 * Math.max(0, X * L[0] + Y * L[1] + Z * L[2])
@@ -69,7 +72,10 @@ function sphere(c: Ctx, o: { r: number; n: number; holes?: number; phase: number
     const tinted = o.tint !== undefined && R() < o.tint
     const col = tinted ? 4 : pickC(R, (o.fringe ?? 0.05) * (rim > 0.6 ? 4 : 0.6))
     const a = hole || Z < 0 ? 0 : Math.min(1, (shade(X, Y, Z) + (o.lift ?? 0)) * (o.am ?? 1))
-    push((X * o.r * (o.sx ?? 1)) / 150, (Y * o.r * (o.sy ?? 1)) / 150, a, col)
+    push((X * o.r * (o.sx ?? 1)) / 150, (Y * o.r * (o.sy ?? 1)) / 150, a, col, {
+      type: 1,
+      values: [x, y, z, o.r, o.sx ?? 1, o.sy ?? 1, o.tilt, o.phase, o.am ?? 1, o.lift ?? 0, hole ? 0 : 1],
+    })
   }
 }
 
@@ -102,14 +108,20 @@ function ring(c: Ctx, o: { rx: number; ry: number; rot: number; th: number; n: n
     const hidden = behind && o.occ !== undefined && Math.hypot(X / (o.occx ?? 1), Y) < o.occ
     const a = hidden ? 0 : Math.min(1, (dens(t) / 2.4) * 1.6) * (behind ? 0.45 : 0.85) * (0.6 + 0.4 * rr)
     const col = colR < (o.fr ?? 0.09) ? 1 + Math.floor(colR * 40) % 4 : 0
-    push(X / 150, Y / 150, a, col)
+    push(X / 150, Y / 150, a, col, {
+      type: 2,
+      values: [t, w, g2 * o.th * o.ry * 0.3, o.rx, o.ry, rot, o.ox ?? 0, o.oy ?? 0, o.seed, o.phase, o.occ ?? -1, o.occx ?? 1],
+    })
   }
 }
 
 function surf(c: Ctx, o: { r: number; phase: number; tilt: number }, lat: number, lon: number, rad: number, a: number, col: number) {
   const x = rad * Math.cos(lat) * Math.cos(lon), y = rad * Math.sin(lat), z = rad * Math.cos(lat) * Math.sin(lon)
   const [X, Y, Z] = proj(x, y, z, o.phase, o.tilt)
-  c.push((X * o.r) / 150, (Y * o.r) / 150, Z < 0 ? 0 : Math.min(1, a * shade(X / rad, Y / rad, Z / rad) * 1.2), col)
+  c.push((X * o.r) / 150, (Y * o.r) / 150, Z < 0 ? 0 : Math.min(1, a * shade(X / rad, Y / rad, Z / rad) * 1.2), col, {
+    type: 1,
+    values: [x / rad, y / rad, z / rad, o.r * rad, 1, 1, o.tilt, o.phase, a * 1.2, 0, 1],
+  })
 }
 
 const GEN: Record<PlanetKind, (c: Ctx) => void> = {
@@ -243,15 +255,24 @@ const GEN: Record<PlanetKind, (c: Ctx) => void> = {
 }
 
 function run(kind: PlanetKind, v: number, seed: number) {
-  const xs: number[] = [], al: number[] = [], cs: number[] = []
+  const xs: number[] = [], al: number[] = [], cs: number[] = [], types: number[] = [], motion: number[] = []
   const R = rng(seed)
   const g = () => {
     let u = 0
     while (!u) u = R()
     return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * R())
   }
-  GEN[kind]({ R, g, v, push: (x, y, a, c) => { xs.push(x, y); al.push(a); cs.push(c) } })
-  return { xs, al, cs }
+  GEN[kind]({
+    R, g, v,
+    push: (x, y, a, c, spec) => {
+      xs.push(x, y)
+      al.push(a)
+      cs.push(c)
+      types.push(spec?.type ?? 0)
+      for (let k = 0; k < 12; k++) motion.push(spec?.values[k] ?? 0)
+    },
+  })
+  return { xs, al, cs, types, motion }
 }
 
 export function buildCloud(kind: PlanetKind, seed: number): PlanetCloud {
@@ -283,6 +304,8 @@ export function buildCloud(kind: PlanetKind, seed: number): PlanetCloud {
     dust,
     dustAlpha,
     order,
+    motionType: Uint8Array.from(A.types.slice(0, n)),
+    motion: Float32Array.from(A.motion.slice(0, n * 12)),
   }
 }
 

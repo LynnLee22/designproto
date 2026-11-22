@@ -1,10 +1,10 @@
-// 텔레메트리: 인터스텔라 테서랙트 책장의 빛줄기처럼 보이는 기울기 기록 (SVG)
-// searching(찾는 중)은 미미하게, found(찾음)는 크게 요동친다
-import { useMemo } from "react"
+// 텔레메트리: 센서 기록을 책장 빛줄기처럼 계속 흐르게 그린다.
+import { useEffect, useRef } from "react"
 
 type Props = {
   values: number[] // 최근 기울기 기록 (오래된 것 → 최신)
   found: boolean
+  level: number
   vertical?: boolean // 웹: 세로 패널 (아래 -60s, 위 now)
 }
 
@@ -27,46 +27,110 @@ function pick(r: number) {
   return PALETTE[0][0]
 }
 
-export function Telemetry({ values, found, vertical = false }: Props) {
-  const W = vertical ? 160 : 600, H = vertical ? 720 : 140
-  const lines = useMemo(() => {
-    const out: { p: number; len: number; off: number; c: string; w: number }[] = []
-    const n = Math.max(values.length, 2)
-    const amp = found ? 1 : 0.45
-    values.forEach((v, i) => {
-      const prev = values[i - 1] ?? v
-      const energy = Math.min(1, Math.abs(v) / 45 * 0.6 + Math.abs(v - prev) / 3)
-      for (let k = 0; k < 2; k++) {
-        const s = i * 2 + k
-        const r1 = seeded(s), r2 = seeded(s + 0.37), r3 = seeded(s + 0.71), r4 = seeded(s + 0.13)
-        let c = pick(r1)
-        if (!found && HOT.has(c) && r4 < 0.55) c = r4 < 0.25 ? "#6B735A" : "#99A57D"
-        const len = (0.18 + 0.82 * (0.35 * energy + 0.65 * r2)) * amp
-        const off = (r3 - 0.5) * 0.25 * amp
-        out.push({ p: (i + k * 0.5) / n, len, off, c, w: (0.8 + 3.6 * r3) * (found ? 1 : 0.85) })
-      }
-    })
-    return out
-  }, [values, found])
+export function Telemetry({ values, found, level, vertical = false }: Props) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const stateRef = useRef({ values, found, level, shown: found ? 1 : 0 })
+  stateRef.current.values = values
+  stateRef.current.found = found
+  stateRef.current.level = level
 
-  const els = lines.map((l, i) => {
-    if (vertical) {
-      const y = H - l.p * H, mid = W / 2 + l.off * W, half = (l.len * W) / 2
-      return <line key={i} x1={mid - half} y1={y} x2={mid + half} y2={y} stroke={l.c} strokeWidth={l.w} />
+  useEffect(() => {
+    const canvas = canvasRef.current!
+    const context = canvas.getContext("2d")!
+    let frame = 0
+    let width = 0
+    let height = 0
+    let dpr = 1
+    let previousTime = 0
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect()
+      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      width = rect.width
+      height = rect.height
+      canvas.width = Math.round(width * dpr)
+      canvas.height = Math.round(height * dpr)
+      context.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
-    const x = l.p * W, mid = H / 2 + l.off * H, half = (l.len * H) / 2
-    return <line key={i} x1={x} y1={mid - half} x2={x} y2={mid + half} stroke={l.c} strokeWidth={l.w} />
-  })
+    resize()
+    const observer = new ResizeObserver(resize)
+    observer.observe(canvas)
 
+    const draw = (time: number) => {
+      const state = stateRef.current
+      const target = state.found ? 1 : 0
+      const delta = Math.min(50, previousTime ? time - previousTime : 16.67)
+      previousTime = time
+      state.shown += (target - state.shown) * (reduced ? 1 : 1 - Math.exp(-delta / 260))
+      const reveal = state.shown
+      const amp = 0.45 + 0.55 * reveal
+      const length = vertical ? height : width
+      const cross = vertical ? width : height
+      const count = Math.max(12, Math.floor(length / 5))
+      const values = state.values
+      const n = values.length
+      const glowOpacity = (0.6 + 0.25 * reveal) * (0.6 + 0.4 * state.level)
+
+      context.clearRect(0, 0, width, height)
+      const renderLines = (glow: boolean) => {
+        if (glow) {
+          context.filter = "blur(5px)"
+          context.globalAlpha = glowOpacity
+        } else {
+          context.filter = "none"
+          context.globalAlpha = 0.6 + 0.4 * state.level
+        }
+        for (let i = 0; i < count; i++) {
+          const r1 = seeded(i * 3.7), r2 = seeded(i * 3.7 + 0.37), r3 = seeded(i * 3.7 + 0.71)
+          const flow = reduced ? 0 : (time / (reveal > 0.5 ? 4800 : 12000)) % 1
+          const p = (i / count + flow) % 1
+          const sample = n ? values[Math.min(n - 1, Math.floor(p * n))] : 0
+          const prev = n > 1 ? values[Math.max(0, Math.floor(p * n) - 1)] : sample
+          const energy = Math.min(1, Math.abs(sample) / 45 * 0.6 + Math.abs(sample - prev) / 3)
+          const wobble = reduced ? 0 : Math.sin(time / (reveal > 0.5 ? 260 : 900) + i * 1.71) * 0.12
+          const span = (0.25 + 0.55 * energy + 0.2 * r1 + wobble) * amp
+          const offset = (r2 - 0.5) * 0.18 * amp
+          let color = pick(r3)
+          if (reveal < 0.5 && HOT.has(color) && seeded(i * 3.7 + 0.13) < 0.55) color = r3 < 0.25 ? "#6B735A" : "#99A57D"
+          const thickness = (0.8 + 2.8 * seeded(i * 3.7 + 0.91)) * (0.85 + 0.15 * reveal)
+          const along = p * length
+          const middle = cross / 2 + offset * cross
+          const half = Math.max(3, (0.18 + span * 0.42) * cross / 2)
+          context.strokeStyle = color
+          context.lineWidth = thickness
+          context.beginPath()
+          if (vertical) {
+            context.moveTo(middle - half, height - along)
+            context.lineTo(middle + half, height - along)
+          } else {
+            context.moveTo(along, middle - half)
+            context.lineTo(along, middle + half)
+          }
+          context.stroke()
+        }
+      }
+
+      renderLines(true)
+      renderLines(false)
+      context.filter = "none"
+      context.globalAlpha = 1
+      frame = requestAnimationFrame(draw)
+    }
+    frame = requestAnimationFrame(draw)
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+    }
+  }, [vertical])
+
+  const current = values.at(-1)
   return (
-    <svg className="telemetry-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <filter id="shelf-glow" x="-10%" y="-10%" width="120%" height="120%">
-          <feGaussianBlur stdDeviation="4" />
-        </filter>
-      </defs>
-      <g filter="url(#shelf-glow)" opacity={found ? 0.85 : 0.6}>{els}</g>
-      <g>{els}</g>
-    </svg>
+    <canvas
+      ref={canvasRef}
+      className="telemetry-canvas"
+      role="img"
+      aria-label={`기울기 기록${current === undefined ? "" : `, 현재 ${current.toFixed(1)}도`}`}
+    />
   )
 }
