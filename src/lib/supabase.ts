@@ -1,9 +1,9 @@
 import { createClient } from "@supabase/supabase-js"
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+// 프로젝트 루트 .env 에 넣기 (anon key만, service_role 키는 절대 넣지 않기)
+// VITE_SUPABASE_URL=...
+// VITE_SUPABASE_ANON_KEY=...
+const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
+const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 
-export const IS_DEMO_MODE = !supabaseUrl || !supabaseAnonKey
-export const db = IS_DEMO_MODE
-  ? null
-  : createClient(supabaseUrl, supabaseAnonKey)
+export const db = url && anon ? createClient(url, anon) : null

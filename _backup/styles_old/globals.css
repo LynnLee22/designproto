@@ -1,0 +1,367 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&display=swap");
+
+/* 메인 폰트 Pretendard */
+@font-face { font-family: "Pretendard"; src: url("/fonts/Pretendard-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Pretendard"; src: url("/fonts/Pretendard-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Pretendard"; src: url("/fonts/Pretendard-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Pretendard"; src: url("/fonts/Pretendard-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  /* Theme tokens: color */
+  --color-brand: #c9cdd2;
+  --color-on-brand: #000000;
+  --color-surface: #000000;
+  --color-ink: #eef0f3;
+  --color-ink-muted: #9a9ea7;
+  --color-line: #2a2d33;
+  --color-off: #5d6169;
+  --color-moon-glow: #ffe9c4;
+  --color-status-success: #4cc38a;
+  --color-danger: #f97066;
+
+  /* Theme tokens: font */
+  --font-sans: Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-display: "IBM Plex Mono", Pretendard, monospace;
+  --font-mono: "IBM Plex Mono", monospace;
+
+  /* Legacy aliases kept for compatibility */
+  --brand: var(--color-brand);
+  --on-brand: var(--color-on-brand);
+  --surface: var(--color-surface);
+  --ink: var(--color-ink);
+  --ink-muted: var(--color-ink-muted);
+  --line: var(--color-line);
+  --off: var(--color-off);
+  --moon-glow: var(--color-moon-glow);
+  --status-on: var(--color-status-success);
+  --danger: var(--color-danger);
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px;
+  color-scheme: dark;
+}
+
+body { margin: 0; background: var(--surface); color: var(--ink); font-family: var(--font-sans); }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+button { border: 0; border-radius: 0; }
+
+/* 타입: 자간, 행간 지정 없음 */
+.t-display { font-family: var(--font-sans); font-size: 40px; font-weight: 700; }
+.t-value   { font-family: var(--font-display); font-size: 48px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.t-body    { font-size: 16px; font-weight: 400; }
+.t-label   { font-size: 14px; font-weight: 500; }
+.t-caption { font-size: 12px; font-weight: 400; }
+@media (max-width: 767px) { .t-display { font-size: 24px; } }
+
+/* Sensor response circle */
+.sensor-orb {
+  --level: 0;
+  width: min(72vw, 360px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background-color: rgb(255 255 255 / var(--level));
+  box-shadow: 0 0 calc(var(--level) * 48px) rgb(255 255 255 / var(--level));
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+@layer base {
+  html {
+    min-width: 320px;
+    background: var(--surface);
+  }
+
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+  }
+
+  button {
+    color: inherit;
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+}
+
+.product-header {
+  width: 100%;
+}
+
+.product-header p,
+.product-header h1,
+.control-row p,
+.sensor-value,
+.chart-empty {
+  margin: 0;
+}
+
+.product-concept {
+  margin-top: var(--space-1) !important;
+}
+
+.product-description {
+  max-width: 640px;
+  margin-top: var(--space-3) !important;
+  color: var(--ink-muted);
+}
+
+.is-placeholder,
+.demo-note {
+  color: var(--ink-muted);
+}
+
+.demo-note {
+  margin-top: var(--space-2) !important;
+}
+
+.moon-section {
+  display: flex;
+  min-height: 70vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: var(--space-8);
+}
+
+.sensor-value {
+  margin-top: var(--space-6);
+}
+
+.sensor-unit {
+  margin-left: var(--space-1);
+  color: var(--ink-muted);
+}
+
+.brightness-status {
+  margin: var(--space-2) 0 0;
+  color: var(--ink-muted);
+}
+
+.lower-grid {
+  display: grid;
+  gap: var(--space-8);
+  margin-top: var(--space-8);
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.control-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.control-name {
+  color: var(--ink);
+}
+
+.connection-status,
+.power-status {
+  margin-top: var(--space-1) !important;
+  color: var(--ink-muted);
+}
+
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.status-dot {
+  width: var(--space-2);
+  height: var(--space-2);
+  flex: 0 0 auto;
+  background: var(--off);
+}
+
+.status-connecting {
+  color: var(--ink-muted);
+}
+
+.status-connecting .status-dot {
+  background: var(--brand);
+}
+
+.status-connected {
+  color: var(--status-on);
+}
+
+.status-connected .status-dot {
+  background: var(--status-on);
+}
+
+.status-error {
+  color: var(--danger);
+}
+
+.status-error .status-dot {
+  background: var(--danger);
+}
+
+.action-button {
+  min-height: 44px;
+  padding: var(--space-3) var(--space-4);
+}
+
+.action-button:disabled {
+  opacity: 0.5;
+}
+
+.button-primary {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.button-secondary {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.zero-hint {
+  max-height: var(--space-12);
+  margin-top: var(--space-2);
+  overflow: hidden;
+  color: var(--ink-muted);
+  animation: hide-zero-hint 5s steps(1, end) forwards;
+}
+
+.sensor-chart-layout {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.tilt-gauge {
+  display: flex;
+  min-width: 0;
+  min-height: 200px;
+  align-items: center;
+  justify-content: center;
+}
+
+.tilt-gauge svg {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  height: 200px;
+}
+
+.gauge-tick {
+  stroke: var(--line);
+  stroke-width: 1px;
+}
+
+.gauge-active-arc {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 2px;
+}
+
+.gauge-bar {
+  fill: var(--ink);
+  transform-box: view-box;
+  transition: transform 300ms;
+}
+
+.chart-container {
+  width: 100%;
+  min-width: 0;
+  min-height: 200px;
+}
+
+.chart-empty {
+  display: flex;
+  min-height: 200px;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8) 0;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.chart-container svg {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.chart-grid-line {
+  stroke: var(--line);
+  stroke-width: 1px;
+}
+
+.chart-reference-line {
+  stroke: var(--line);
+  stroke-dasharray: 4 4;
+  stroke-width: 1px;
+}
+
+.chart-line {
+  fill: none;
+  stroke: var(--brand);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2px;
+}
+
+.chart-last-point {
+  fill: var(--brand);
+}
+
+.chart-label {
+  fill: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+@media (min-width: 768px) {
+  .app-shell {
+    padding: var(--space-12) var(--space-8);
+  }
+
+  .moon-section {
+    margin-top: var(--space-12);
+  }
+
+  .lower-grid {
+    grid-template-columns: 1fr 2fr;
+    gap: var(--space-12);
+    margin-top: var(--space-12);
+  }
+
+  .sensor-chart-layout {
+    grid-template-columns: 1fr 2fr;
+    gap: var(--space-6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gauge-bar {
+    transition: none;
+  }
+}
+
+@keyframes hide-zero-hint {
+  to {
+    max-height: 0;
+    margin-top: 0;
+    visibility: hidden;
+  }
+}

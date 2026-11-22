@@ -1,18 +1,19 @@
 # ConnectionControl
 
-센서 데이터(Supabase) 조회 시작, 중지 버튼과 상태 표시. 컨트롤 영역의 첫 행.
+센서 데이터(Supabase) 연결, 끊기와 상태 표시. 헤더 아래 버튼 줄.
 
-- 한 행: 왼쪽 [컨트롤 이름 "센서" `t-label` + 그 아래 상태], 오른쪽 버튼. 박스 없이 바탕 위에 바로
-- 상태 4개와 문구 (`t-label`, `role="status"`, 앞에 8×8 사각 점, 점과 글자 사이 space-1):
-  - disconnected: "연결 안 됨" (`--ink-muted`, 점 `--off`)
-  - connecting: "연결 중…" (`--ink-muted`, 점 `--brand`)
-  - connected: "연결됨" (`--status-on`, 점 `--status-on`)
-  - error: "연결 실패, 다시 시도" (`--danger`, 점 `--danger`)
-- 버튼 (사각, radius 0, 테두리 없음, min-height 44px, 패딩 space-3 space-4, `t-label`):
-  - 연결 전: "센서 연결", `--brand` 채움 + `--on-brand` 글자
-  - 연결 후: "연결 끊기", `--ink` 채움 + `--surface` 글자
-  - connecting 중 disabled (opacity .5)
-- 연결 끊으면 차트와 LED는 마지막 값을 유지한 채 멈춘다
-- 초기 `Reading` 조회가 성공하면 최근 60개를 표시하고, 1초마다 더 큰 id의 새 행을 확인한다
-- "연결됨"은 Supabase 조회 성공 및 폴링 중이라는 뜻이다. Arduino USB 연결 상태는 별도 업로더에서 확인한다
-- 연결 직후 5초 동안 상태 아래에 "램프를 세운 상태에서 켜야 0°가 맞습니다" `t-caption` `--ink-muted` 한 줄을 표시한다
+- 버튼 (`styles.md`의 알약형):
+  - 센서 버튼 하나가 연결 상태를 직접 보여 준다. 따로 상태 글자나 LIVE 표시를 두지 않는다
+    - idle (연결 전): 어두운 알약(Secondary 바탕), 글자 "센서 연결" `--moss`, 아이콘 흐리게(불투명도 0.45)
+    - connecting: 어두운 알약 + 1px `--signal` 70% 테두리와 은은한 주황 빛, 글자 "연결 중" `--ink`, 빛이 천천히 깜빡임
+    - connected: 지금의 Primary 빛 그라데이션, 글자 "연결됨". 램프가 켜진 것과 같은 의미
+    - error: idle 모양에 글자 "다시 연결" `--danger`
+    - 연결됨 상태에서 다시 누르면 연결 끊기
+  - 모바일 센서 버튼은 글자 길이에 맞춰 폭이 줄어든다(hug)
+  - 옆에 Secondary "0° 맞추기": 누르면 지금 각도를 영점(offset)으로 저장하고, 이후 표시 각도 = 원래 값 − offset. 램프의 실제 밝기에는 영향 없음(화면 전용)
+  - 오른쪽 끝 Utility 원형 버튼 "도감": 찾은 천체 목록 열기
+  - Secondary와 Utility는 default와 pressed(안쪽 그림자) 두 상태
+- 상태는 화면 읽기 프로그램용으로만 `role="status"`에 글자로 남긴다(화면에는 보이지 않게)
+- 연결 직후 5초 동안 상태 아래 "램프를 세운 상태에서 켜야 0°가 맞습니다" `t-caption`.
+- "연결됨"은 Supabase 조회 성공 및 폴링 중이라는 뜻이다. Arduino USB 연결 여부는 `upload.py` 쪽에서 확인한다.
+- 연결을 끊으면 다이얼, 그래프, 천체는 마지막 값에서 멈춘다(먼지 흐름도 멈춤).

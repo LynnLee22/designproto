@@ -2,30 +2,44 @@
 
 전체 화면 레이아웃과 상태 관리 (`App.tsx`).
 
+## 화면 상태
+
+- 먼지 상태(천체를 아직 못 찾음): 천체 자리에 먼지(`Planet / empty`)만 보이고, 이름 자리에 "램프를 기울여 천체를 찾아보세요"(Pretendard Medium, 웹 16 / 모바일 14, `--moss`). 데이터 값은 실시간(입자 개수 감소, 고리 밀도 0%, 떨어진 거리 표시)
+- 찾은 상태: 천체와 고리, 이름과 한 줄 설명
+- 정보 상태(모바일, 천체를 탭): 이름, 한글 이름, 설명 2줄, 데이터 2 × 2. 다시 탭하면 돌아감
+- 모든 유리 블럭 모서리 14 (웹 모바일 공통)
+
 ## 레이아웃
-- 바탕 `--surface` 검은색. 섹션은 박스 없이 바탕 위에 바로. 섹션 소제목 없음. 구분은 여백으로만
-- `<main>` 최대 폭 1120px 가운데. 여백 모바일 위아래 space-8, 좌우 space-4 / 웹(768px 이상) 위아래 space-12, 좌우 space-8
-- 배치 순서:
-  1. ProductHeader: 맨 위, 왼쪽 정렬, 전체 폭
-  2. SensorMoon: 전체 폭, 화면 정가운데 (min-height 70vh)
-  3. 컨트롤(ConnectionControl, PowerToggle 두 행, 행 사이 space-6)
-  4. SensorChart
-- 모바일: 1열, 섹션 사이 space-8
-- 웹: 3과 4를 나란히 (grid 1fr 2fr), 섹션 사이 space-12
-- viewport meta: `width=device-width, initial-scale=1`
+
+- 바탕 `--void` 한 색. 배경 빛 덩어리는 쓰지 않는다.
+- `<main>` 최대 폭 1120px 가운데. 여백 모바일 위아래 `--space-8`, 좌우 `--space-4` / 웹(768px 이상) 위아래 `--space-12`, 좌우 `--space-8`.
+- 배치 순서 (모바일 1열, 기준 iPhone 14 390 × 844):
+  1. 헤더: TILT MONO 왼쪽
+  2. 버튼 줄(작게, 높이 약 34): 센서 버튼(글자 길이에 맞춰 폭 조절), 0°, 도감은 오른쪽 끝
+  3. TodayTarget: TODAY 천체 이름 왼쪽, 목표 각도 오른쪽
+  4. CelestialOrb: 유리 패널 안, 높이 340, 천체는 패널 폭을 거의 채우게 크게(고리가 패널 끝과 이름에 닿지 않게), 천체 이름은 천체 아래 가운데
+  5. Telemetry: 별도 유리 패널, 가로 방향, 천체 패널 아래부터 다이얼 위까지 남는 높이를 모두 사용(약 150)
+  6. ArcDial: 화면 맨 아래, 원호가 화면 폭을 꽉 채움, 각도 숫자는 원호 안쪽 가운데
+- 웹: 좌우 여백 80. 헤더 줄 오른쪽 끝에 버튼(센서 버튼, 0° 맞추기, 도감). 오른쪽에 화면 높이를 거의 다 쓰는 세로형 텔레메트리 유리 패널(폭 228). 그 왼쪽에 천체 유리 패널: 왼쪽 데이터 열(폭 약 260, 기울기 / 입자 개수 / 고리 밀도 / 떨어진 거리 4칸을 패널 높이에 고르게 나누고 칸 사이 얇은 구분선), 천체와 이름은 데이터 열 바로 오른쪽에 붙여 배치(데이터 열 끝에서 약 48 띄움). 원호 다이얼(약 850px)과 원호 안쪽 각도 숫자는 천체 패널의 가로 중심에 맞춘다.
+- 섹션 사이 모바일 `--space-8`, 웹 `--space-12`.
 
 ## 상태
-```ts
-const [status, setStatus] = useState<Status>('disconnected');
-const [power, setPower] = useState(false);
-const [readings, setReadings] = useState<Reading[]>([]);
-```
-- connected 여부는 `status === 'connected'`
-- 최신값 = `readings.at(-1)?.value`
-- `power` = 최신 기울기 각도로 계산한 `level > 0`
-- `onReading`: 배열 끝에 추가, MAX_POINTS 초과 시 앞에서 제거
-- 센서 연결 시 초기 조회 후 1초 간격으로 새 Reading ID를 확인
+
+`setup.md`의 "앱 상태"를 따른다. 요약:
+
+- `angle`(원래 값), `displayAngle`(평활, 소수 첫째 자리), `level = getLightLevel(angle)`
+- `angularSpeed`: 먼지 휘몰아침 세기
+- `nearest`, `phase`: 가장 가까운 천체와 Dust ↔ Star 단계
+- `found`: 오늘의 천체 목표 ±0.1°에서 1.5초 유지
+- `onReading`: 배열 끝에 추가, `MAX_POINTS` 넘으면 앞에서 제거
 - 언마운트 시 `disconnectSensor()`
 
-## 응용
-- 섹션 추가: grid 안에 `<section aria-label="…">` 추가. 전체 폭은 `col-span-full`
+## phase 계산
+
+`d = | angle − nearest.angle |` (부호 있는 각도)
+
+- `d ≤ 0.1` → `star`
+- `0.1 < d ≤ 3`이고 각도가 천체 쪽으로 다가오는 중 → `gather`, 멀어지는 중 → `scatter`
+- 그 밖 → `dust`
+
+응축 정도 `form = 1 − smoothstep(0.1, 3, d)` (0 = 먼지, 1 = 천체)를 CelestialOrb에 넘긴다.
