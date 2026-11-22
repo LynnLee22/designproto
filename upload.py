@@ -111,7 +111,7 @@ def upload_batches(
         try:
             rows = [{"value": value} for value in batch]
             client.table(TABLE_NAME).insert(rows).execute()
-            print(f"저장 완료: {len(batch)}개 · 최신 값 {batch[-1]}", flush=True)
+            print(f"저장 완료: {len(batch)}개, 최신 값 {batch[-1]}", flush=True)
         except Exception as error:
             print(
                 f"Supabase 저장 실패 ({len(batch)}개, 최신 값 {batch[-1]}): {error}",

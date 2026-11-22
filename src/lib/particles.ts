@@ -260,10 +260,9 @@ export function buildCloud(kind: PlanetKind, seed: number): PlanetCloud {
   const n = Math.min(A.al.length, B.al.length)
   const dust = new Float32Array(n * 2), dustAlpha = new Float32Array(n)
   const Rd = rng(seed + 999)
-  const lobe = Rd() * 6
   for (let i = 0; i < n; i++) {
     const ph = Rd() * 6.283
-    const rr = 0.9 * Math.sqrt(Rd()) * (0.86 + 0.14 * Math.sin(3 * ph + lobe) + 0.06 * Math.sin(5 * ph))
+    const rr = 0.9 * Math.sqrt(Rd())
     dust[i * 2] = Math.cos(ph) * rr
     dust[i * 2 + 1] = Math.sin(ph) * rr * 0.9
     dustAlpha[i] = 0.15 + 0.35 * Rd()

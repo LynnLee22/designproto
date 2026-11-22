@@ -23,7 +23,9 @@ export function DataColumn({ items, grid = false }: { items: DataItem[]; grid?: 
         <div className="data-cell" key={d.label}>
           <div className="t-label-ko">{d.label}</div>
           <Meter ratio={d.ratio} bars={grid ? 20 : 25} />
-          <div className="t-value">{d.value}</div>
+          <div className="t-value">
+            {d.value.endsWith("°") ? <>{d.value.slice(0, -1)}<span className="degree-mark">°</span></> : d.value}
+          </div>
         </div>
       ))}
     </div>

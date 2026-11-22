@@ -39,6 +39,7 @@ button { border: 0; font: inherit; cursor: pointer; }
 .t-label-en { font-family: var(--font-wide); font-size: 11px; letter-spacing: 0.08em; color: var(--moss); }
 .t-label-ko { font-size: 12px; font-weight: 500; color: var(--moss); }
 .t-value { font-family: var(--font-wide); font-size: 22px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.degree-mark { font-family: var(--font-sans); }
 .t-caption { font-size: 11px; color: var(--moss); margin-top: 6px; }
 .t-prompt { font-size: 16px; font-weight: 500; color: var(--moss); }
 .signal { color: var(--signal); }
@@ -80,15 +81,15 @@ button { border: 0; font: inherit; cursor: pointer; }
 .web-grid { display: grid; grid-template-columns: 1fr 228px; gap: 20px; height: calc(100vh - 168px); min-height: 820px; }
 .web-left { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; min-width: 0; }
 .is-wide .object-panel { flex: 1; display: grid; grid-template-columns: 260px 1fr; padding: 56px 36px 28px; min-height: 0; }
-.data-column { display: flex; flex-direction: column; justify-content: space-between; padding-right: 24px; }
-.data-column .data-cell { padding: 14px 0; border-bottom: 1px solid rgb(255 255 255 / 0.08); }
+.data-column { display: flex; flex-direction: column; padding-right: 24px; }
+.data-column .data-cell { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 8px 0; border-bottom: 1px solid rgb(255 255 255 / 0.08); }
 .data-column .data-cell:last-child { border-bottom: 0; }
 .data-cell .meter { margin: 8px 0 10px; }
 .meter { display: flex; gap: 3.6px; }
 .meter span { width: 2.4px; height: 10px; border-radius: 2px; }
-.orb-area { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; }
-.orb-canvas { width: 100%; aspect-ratio: 1.6; max-height: 100%; display: block; }
-.planet-name { text-align: center; margin-top: 8px; min-height: 48px; }
+.orb-area { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) 48px; min-height: 0; }
+.orb-canvas { width: 100%; height: 100%; max-height: 100%; display: block; }
+.planet-name { text-align: center; min-height: 48px; }
 .planet-title { font-size: 26px; margin-bottom: 6px; }
 .dial-wrap { position: relative; margin-top: 12px; }
 .arc-dial { width: min(100%, 850px); display: block; margin: 0 auto; }
@@ -110,7 +111,7 @@ button { border: 0; font: inherit; cursor: pointer; }
 .today-angle { font-family: var(--font-wide); font-size: 20px; color: var(--signal); }
 .is-mobile .object-panel { height: 340px; padding: 40px 16px 16px; display: flex; flex-direction: column; }
 .is-mobile .orb-area { flex: 1; }
-.is-mobile .orb-canvas { aspect-ratio: auto; height: 230px; }
+.is-mobile .orb-canvas { aspect-ratio: auto; height: 100%; }
 .is-mobile .planet-title { font-size: 18px; }
 .is-mobile .t-prompt { font-size: 14px; }
 .is-mobile .telemetry-panel { height: 150px; padding: 32px 16px 12px; }

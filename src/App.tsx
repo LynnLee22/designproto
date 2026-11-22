@@ -22,13 +22,22 @@ function useIsWide() {
 }
 
 const fmt = (v: number) => `${v.toFixed(1)}°`
+const DEMO_START_ANGLE = -12.4
+
+function DegreeValue({ value }: { value: number }) {
+  return <>{value.toFixed(1)}<span className="degree-mark">°</span></>
+}
+
+function initialDemoHistory() {
+  return Array.from({ length: MAX_POINTS }, (_, i) => DEMO_START_ANGLE + Math.sin(i * 0.41) * 0.18 + Math.sin(i * 0.11) * 0.08)
+}
 
 export default function App() {
   const wide = useIsWide()
   const [status, setStatus] = useState<Status>("disconnected")
   const [readings, setReadings] = useState<Reading[]>([])
-  const [demoAngle, setDemoAngle] = useState(-12.4) // 센서 없을 때 슬라이더 값
-  const [demoHistory, setDemoHistory] = useState<number[]>([])
+  const [demoAngle, setDemoAngle] = useState(DEMO_START_ANGLE) // 센서 없을 때 슬라이더 값
+  const [demoHistory, setDemoHistory] = useState<number[]>(initialDemoHistory)
   const [offset, setOffset] = useState(0) // 0° 맞추기 (화면 전용)
   const [smooth, setSmooth] = useState(0)
   const [infoOpen, setInfoOpen] = useState(false)
@@ -150,7 +159,7 @@ export default function App() {
     >
       <div className="panel-top">
         <span className="t-label-en">{wide ? "OBJECT " : ""}{String(nearest.index).padStart(2, "0")} / {String(PLANETS.length).padStart(2, "0")}</span>
-        {wide ? <span className="t-label-en signal">TARGET {fmt(target.angle)}</span> : isStar && <span className="t-label-en">{infoOpen ? "TAP TO RETURN" : ""}</span>}
+        {wide ? <span className="t-label-en signal">TARGET <DegreeValue value={target.angle} /></span> : isStar && <span className="t-label-en">{infoOpen ? "TAP TO RETURN" : ""}</span>}
       </div>
       {wide && <DataColumn items={items} />}
       {!wide && infoOpen ? (
@@ -215,7 +224,7 @@ export default function App() {
               <div className="t-label-en">TODAY</div>
               <div className="t-title-wide today-name">{target.name}</div>
             </div>
-            <div className="today-angle">{fmt(target.angle)}</div>
+            <div className="today-angle"><DegreeValue value={target.angle} /></div>
           </div>
           {objectPanel}
           {telemetry}
@@ -239,7 +248,7 @@ export default function App() {
                     <div className="dex-name">{p.name}</div>
                     <div className="t-label-ko">{p.nameKo}</div>
                     <div className="dex-row">
-                      <span className="dex-angle">{fmt(p.angle)}</span>
+                      <span className="dex-angle"><DegreeValue value={p.angle} /></span>
                       <span className="chip">{ok ? "FOUND" : "LOCKED"}</span>
                     </div>
                   </div>

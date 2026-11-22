@@ -33,10 +33,11 @@ export function CelestialOrb({ planet, form, level, swirl, scale = 1 }: Props) {
     const ctx = cv.getContext("2d")!
     let raf = 0
     let dustAngle = 0
+    let dpr = Math.min(window.devicePixelRatio || 1, 2)
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      dpr = Math.min(window.devicePixelRatio || 1, 2)
       const r = cv.getBoundingClientRect()
       cv.width = Math.round(r.width * dpr)
       cv.height = Math.round(r.height * dpr)
@@ -55,7 +56,8 @@ export function CelestialOrb({ planet, form, level, swirl, scale = 1 }: Props) {
       const W = cv.width, H = cv.height
       const cx = W / 2, cy = H / 2
       const unit = (Math.min(W, H) / 2) * 0.95 * L.scale
-      const px = Math.max(1, (Math.min(W, H) / 300) * 1.3)
+      const cssUnit = Math.min(W, H) / dpr
+      const px = Math.max(1, Math.round(dpr * Math.min(1.1, (cssUnit / 300) * 1.3)))
 
       ctx.clearRect(0, 0, W, H)
       const loop = reduce ? 0 : 0.5 - 0.5 * Math.cos((time / 4000) * Math.PI * 2)
@@ -79,7 +81,7 @@ export function CelestialOrb({ planet, form, level, swirl, scale = 1 }: Props) {
         const col = ease < 0.3 ? 0 : cloud.color[i]
         ctx.fillStyle = STYLE[col][step]
         const s = step > 1 ? px * 1.25 : px
-        ctx.fillRect(cx + x * unit, cy + y * unit, s, s)
+        ctx.fillRect(Math.round(cx + x * unit), Math.round(cy + y * unit), s, s)
       }
       raf = requestAnimationFrame(draw)
     }

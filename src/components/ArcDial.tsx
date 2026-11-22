@@ -36,11 +36,11 @@ export function ArcDial({ angle, compact = false }: Props) {
   return (
     <svg className="arc-dial" viewBox={`0 0 ${W} 250`} role="img" aria-label={`현재 기울기 ${value}도`}>
       {ticks}
-      <text x={cx} y={30} className="dial-label" textAnchor="middle">0°</text>
-      <text x={L.x + 18} y={L.y + 20} className="dial-label" textAnchor="middle">-45°</text>
-      <text x={Rr.x - 18} y={Rr.y + 20} className="dial-label" textAnchor="middle">+45°</text>
+      <text x={cx} y={30} className="dial-label" textAnchor="middle">0<tspan className="degree-mark">°</tspan></text>
+      <text x={L.x + 18} y={L.y + 20} className="dial-label" textAnchor="middle">-45<tspan className="degree-mark">°</tspan></text>
+      <text x={Rr.x - 18} y={Rr.y + 20} className="dial-label" textAnchor="middle">+45<tspan className="degree-mark">°</tspan></text>
       <text x={cx} y={compact ? 214 : 222} className="dial-number" textAnchor="middle">{value}</text>
-      <text x={cx} y={compact ? 244 : 246} className="dial-unit" textAnchor="middle">° TILT</text>
+      <text x={cx} y={compact ? 244 : 246} className="dial-unit" textAnchor="middle"><tspan className="degree-mark">°</tspan> TILT</text>
     </svg>
   )
 }
