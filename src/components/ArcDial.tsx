@@ -1,9 +1,12 @@
-// 얕은 원호 다이얼 (SVG). -45° ~ +45°, 눈금 73개(1.25° 간격), 바늘 없음
-// 현재 각도 주변 눈금이 빛난다: t = exp(-(a - tilt)² / (2 × 11²))
+// 원호 다이얼 (SVG). 피그마 "Arc dial" 프레임(1428 × 336)의 실제 치수 그대로
+// - 안쪽: 얇은 원호 선 (반지름 544.6)
+// - 눈금 73개: 원호 바깥쪽으로 뻗고, 끝이 둥글다. 1.25° 간격, 화면 각도 = 기울기 각도
+// - 현재 각도 주변 눈금이 길어지고 굵어지고 빛나서 바깥쪽이 볼록하게 부푼다
+//   t = exp(-(a - tilt)² / (2 × 11²)), 길이 19.5 + 48.5t, 굵기 4.165 + 0.9t
+// - -45°, 0°, +45° 눈금은 8 더 길다
 import { clamp } from "../product"
 
 const STOPS = ["#24231F", "#6B735A", "#99A57D", "#F77E0D", "#EB4604"]
-
 function mix(t: number) {
   const x = clamp(t, 0, 1) * (STOPS.length - 1)
   const i = Math.min(STOPS.length - 2, Math.floor(x)), f = x - i
@@ -12,46 +15,36 @@ function mix(t: number) {
   return `rgb(${ch(16)},${ch(8)},${ch(0)})`
 }
 
-type Props = { angle: number | undefined; level: number; compact?: boolean }
+const FW = 1428, FH = 336 // 피그마 프레임 크기
+const CX = 833, CY = 669.6 // 원 중심
+const R_LINE = 544.6 // 안쪽 원호 선
+const R_TICK = 565.4 // 눈금 시작 반지름
 
-export function ArcDial({ angle, level, compact = false }: Props) {
-  const W = compact ? 390 : 960, H = compact ? 160 : 226
-  const cx = W / 2, R = compact ? 480 : 1100, cy = R + (compact ? 10 : 40), SPAN = 24
-  const tilt = angle ?? 0
+type Props = { angle: number; x: number; y: number; width: number } // x, y, width: 무대 안 위치 (디자인 px)
+
+export function ArcDial({ angle, x, y, width }: Props) {
   const ticks = []
   for (let k = 0; k < 73; k++) {
     const a = -45 + k * 1.25
-    const t = angle === undefined ? 0 : Math.exp(-((a - tilt) ** 2) / (2 * 11 * 11))
-    const th = ((a / 45) * SPAN * Math.PI) / 180
-    const len = 10 + 36 * t
-    const x1 = cx + Math.sin(th) * R, y1 = cy - Math.cos(th) * R
-    const x2 = cx + Math.sin(th) * (R - len), y2 = cy - Math.cos(th) * (R - len)
-    ticks.push(<line key={k} x1={x1} y1={y1} x2={x2} y2={y2} stroke={mix(t)} strokeWidth={2.8 + 0.6 * t} strokeLinecap="round" />)
+    const t = Math.exp(-((a - angle) ** 2) / (2 * 11 * 11))
+    const major = k === 0 || k === 36 || k === 72 ? 8 : 0
+    const len = 19.5 + major + 48.5 * t
+    const th = (a * Math.PI) / 180
+    const sx = Math.sin(th), cy = Math.cos(th)
+    ticks.push(
+      <line key={k}
+        x1={CX + sx * R_TICK} y1={CY - cy * R_TICK}
+        x2={CX + sx * (R_TICK + len)} y2={CY - cy * (R_TICK + len)}
+        stroke={mix(t)} strokeWidth={4.165 + 0.9 * t} strokeLinecap="round" />,
+    )
   }
-  const point = (a: number, radius: number) => {
-    const th = ((a / 45) * SPAN * Math.PI) / 180
-    return { x: cx + Math.sin(th) * radius, y: cy - Math.cos(th) * radius }
-  }
-  const labelPoints = []
-  const labelRadius = R + 15
-  for (let a = -45; a <= 45; a += 15) {
-    const p = point(a, labelRadius)
-    labelPoints.push({ angle: a, x: p.x + (a === -45 ? 18 : a === 45 ? -18 : 0), y: p.y })
-  }
-  const innerRadius = compact ? R - 55 : R - 50
-  const innerStart = point(-45, innerRadius), innerEnd = point(45, innerRadius)
-  const value = tilt.toFixed(1)
+  const arc0 = (-46 * Math.PI) / 180, arc1 = (46 * Math.PI) / 180
+  const ax0 = CX + Math.sin(arc0) * R_LINE, ay0 = CY - Math.cos(arc0) * R_LINE
+  const ax1 = CX + Math.sin(arc1) * R_LINE, ay1 = CY - Math.cos(arc1) * R_LINE
   return (
-    <svg className="arc-dial" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio={compact ? "none" : "xMidYMid meet"} role="img" aria-label={`현재 기울기 ${value}도`}>
+    <svg className="arc-dial" viewBox={`0 0 ${FW} ${FH}`} style={{ left: x, top: y, width, height: (width * FH) / FW }} aria-hidden="true">
+      <path d={`M ${ax0} ${ay0} A ${R_LINE} ${R_LINE} 0 0 1 ${ax1} ${ay1}`} fill="none" stroke="#282723" strokeWidth={1.785} />
       {ticks}
-      <path d={`M ${innerStart.x} ${innerStart.y} A ${R - 50} ${R - 50} 0 0 1 ${innerEnd.x} ${innerEnd.y}`} className="dial-inner" />
-      {labelPoints.map(({ angle, x, y }) => (
-        <text key={angle} x={x} y={y + 20} className="dial-label" textAnchor="middle">
-          {angle > 0 ? `+${angle}` : angle}<tspan className="degree-mark">°</tspan>
-        </text>
-      ))}
-      <text x={cx} y={compact ? 132 : 150} className="dial-number" textAnchor="middle" opacity={0.6 + 0.4 * level}>{value}</text>
-      <text x={cx} y={compact ? 153 : 180} className="dial-unit" textAnchor="middle"><tspan className="degree-mark">°</tspan> TILT</text>
     </svg>
   )
 }

@@ -106,7 +106,7 @@ export const PLANETS: Planet[] = [
 ]
 
 export const TODAY_TARGET_ID = "miller"
-export const PLANET_HALF_WINDOW = 0.1 // 중심 ±0.1°에서 완전히 나타남
+export const PLANET_HALF_WINDOW = 1 // 중심 ±1°에서 완전히 나타남
 export const PLANET_GATHER_RANGE = 3 // 중심 ±3°부터 먼지가 모이기 시작
 ```
 
@@ -163,7 +163,7 @@ const level = angle === undefined ? 0 : getLightLevel(angle)
 const angularSpeed                            // 최근 두 값 차이 / 시간, 먼지 휘몰아침 세기
 const nearest                                 // |angle|에 가장 가까운 Planet
 const phase                                   // "dust" | "gather" | "star" | "scatter"
-const found                                   // 오늘의 천체 목표 ±0.1° 안에서 1.5초 유지
+const found                                   // 오늘의 천체 목표 ±1° 안에서 1.5초 유지
 ```
 
 ## 아두이노 (선택: 좌우 방향 보내기)

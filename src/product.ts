@@ -14,7 +14,7 @@ export const ANGLE_MAX = 45
 export const MAX_POINTS = 240 // 약 60초 (0.25초 간격)
 export const POLL_MS = 250
 
-export const FOUND_RANGE = 0.1 // 중심 각도 ±0.1° 안이면 천체 완성
+export const FOUND_RANGE = 1 // 중심 각도 ±1° 안이면 천체 완성
 export const GATHER_RANGE = 3 // 중심 각도 ±3°부터 먼지가 모이기 시작
 export const HOLD_MS = 1500 // 목표 각도에 머물러야 하는 시간
 

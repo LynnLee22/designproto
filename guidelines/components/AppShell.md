@@ -30,7 +30,7 @@
 - `angle`(원래 값), `displayAngle`(평활, 소수 첫째 자리), `level = getLightLevel(angle)`
 - `angularSpeed`: 먼지 휘몰아침 세기
 - `nearest`, `phase`: 가장 가까운 천체와 Dust ↔ Star 단계
-- `found`: 오늘의 천체 목표 ±0.1°에서 1.5초 유지
+- `found`: 오늘의 천체 목표 ±1°에서 1.5초 유지
 - `onReading`: 배열 끝에 추가, `MAX_POINTS` 넘으면 앞에서 제거
 - 언마운트 시 `disconnectSensor()`
 
@@ -38,8 +38,8 @@
 
 `d = | angle − nearest.angle |` (부호 있는 각도)
 
-- `d ≤ 0.1` → `star`
-- `0.1 < d ≤ 3`이고 각도가 천체 쪽으로 다가오는 중 → `gather`, 멀어지는 중 → `scatter`
+- `d ≤ 1` → `star`
+- `1 < d ≤ 3`이고 각도가 천체 쪽으로 다가오는 중 → `gather`, 멀어지는 중 → `scatter`
 - 그 밖 → `dust`
 
-응축 정도 `form = 1 − smoothstep(0.1, 3, d)` (0 = 먼지, 1 = 천체)를 CelestialOrb에 넘긴다.
+응축 정도 `form = 1 − smoothstep(1, 3, d)` (0 = 먼지, 1 = 천체)를 CelestialOrb에 넘긴다.
