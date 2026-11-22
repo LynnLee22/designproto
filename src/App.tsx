@@ -185,9 +185,9 @@ export default function App() {
       <ArcDial angle={smooth} x={-237} y={768} width={1428} />
       <Center cx={596} y={910} className="dial-number" ><span style={{ fontSize: 100 }}>{smooth.toFixed(1)}</span></Center>
       <Center cx={596} y={1032} className="t-wide tilt-label" ><span style={{ fontSize: 11 }}><span className="deg">°</span> TILT</span></Center>
-      <At x={156} y={969} className="t-wide label-9 moss">-45<span className="deg">°</span></At>
-      <At x={590} y={778} className="t-wide label-9 moss">0<span className="deg">°</span></At>
-      <At x={1043} y={969} className="t-wide label-9 moss">+45<span className="deg">°</span></At>
+      <div className="t-wide label-9 moss" style={{ position: "absolute", left: 126, top: 967, transform: "translate(-50%, -50%)" }}>-45<span className="deg">°</span></div>
+      <Center cx={596} y={752} className="t-wide label-9 moss">0<span className="deg">°</span></Center>
+      <div className="t-wide label-9 moss" style={{ position: "absolute", left: 1066, top: 967, transform: "translate(-50%, -50%)" }}>+45<span className="deg">°</span></div>
 
       <At x={1132} y={128} w={228} h={920} className="panel">
         <At x={18} y={16} className="t-wide" style={{ fontSize: 8, letterSpacing: "0.1em", color: "var(--moss)" }}>TELEMETRY</At>
