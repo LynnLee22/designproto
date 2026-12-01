@@ -286,6 +286,19 @@ export function getCloud(kind: PlanetKind, copies = 1) {
 
 export const OUT = { x: 0, y: 0, a: 0, rim: 0 }
 
+// 보는 방향 (도감에서 드래그로 돌릴 때만 on). 꺼져 있으면 기존과 완전히 같다
+// 구체, 표면, 고리, 원반은 3D 로 돌아가고, 웜홀 테두리, 테서랙트, 빛줄기처럼 보는 방향에 따라 생기는 것은 그대로 화면을 향한다
+export const VIEW = { on: false, cy: 1, sy: 0, cp: 1, sp: 0 }
+export function setView(yaw: number, pitch: number) {
+  VIEW.on = yaw !== 0 || pitch !== 0
+  VIEW.cy = Math.cos(yaw); VIEW.sy = Math.sin(yaw); VIEW.cp = Math.cos(pitch); VIEW.sp = Math.sin(pitch)
+}
+const V3 = { x: 0, y: 0, z: 0 }
+function view(x: number, y: number, z: number) {
+  const x1 = x * VIEW.cy + z * VIEW.sy, z1 = -x * VIEW.sy + z * VIEW.cy
+  V3.x = x1; V3.y = y * VIEW.cp - z1 * VIEW.sp; V3.z = y * VIEW.sp + z1 * VIEW.cp
+}
+
 export function evalPoint(c: Cloud, i: number, time: number) {
   const p = c.p, o = i * K
   switch (c.type[i]) {
@@ -293,9 +306,10 @@ export function evalPoint(c: Cloud, i: number, time: number) {
       const ph = p[o + 9] + time * p[o + 8]
       const cp = Math.cos(ph), sp = Math.sin(ph)
       const ux = p[o], uy = p[o + 1], uz = p[o + 2]
-      const X = ux * cp + uz * sp, Z = -ux * sp + uz * cp
+      const X0 = ux * cp + uz * sp, Z = -ux * sp + uz * cp
       const ct = p[o + 6], st = p[o + 7]
-      const Y = uy * ct - Z * st, Z2 = uy * st + Z * ct
+      let X = X0, Y = uy * ct - Z * st, Z2 = uy * st + Z * ct
+      if (VIEW.on) { view(X, Y, Z2); X = V3.x; Y = V3.y; Z2 = V3.z }
       const am = p[o + 10]
       OUT.x = (X * p[o + 3] * p[o + 4]) / 150
       OUT.y = (Y * p[o + 3] * p[o + 5]) / 150
@@ -310,9 +324,11 @@ export function evalPoint(c: Cloud, i: number, time: number) {
       const x = rad * Math.cos(lat) * Math.cos(lon), y = rad * Math.sin(lat), z = rad * Math.cos(lat) * Math.sin(lon)
       const ph = p[o + 7] + time * p[o + 6]
       const cp = Math.cos(ph), sp = Math.sin(ph)
-      const X = x * cp + z * sp, Z = -x * sp + z * cp
+      let X = x * cp + z * sp
+      const Z = -x * sp + z * cp
       const ct = p[o + 4], st = p[o + 5]
-      const Y = y * ct - Z * st, Z2 = y * st + Z * ct
+      let Y = y * ct - Z * st, Z2 = y * st + Z * ct
+      if (VIEW.on) { view(X, Y, Z2); X = V3.x; Y = V3.y; Z2 = V3.z }
       OUT.x = (X * p[o + 3]) / 150
       OUT.y = (Y * p[o + 3]) / 150
       OUT.a = Z2 < 0 ? 0 : Math.min(1, p[o + 8] * shade(X / rad, Y / rad, Z2 / rad) * 1.2)
@@ -334,8 +350,14 @@ export function evalPoint(c: Cloud, i: number, time: number) {
       const wob = 1 + 0.03 * Math.sin(5 * t + r.seed)
       const ry = r.ry * (1 + r.ryAmp * Math.sin(time * r.ryFreq))
       const ex = Math.cos(t) * r.rx * wob * (1 + w), ey = Math.sin(t) * ry * wob * (1 + w) + p[o + 2] * r.th * ry * 0.3
-      const X = ex * r.cr - ey * r.sr + r.ox, Y = ex * r.sr + ey * r.cr + r.oy
-      const behind = Math.sin(t) < 0
+      let X = ex * r.cr - ey * r.sr + r.ox, Y = ex * r.sr + ey * r.cr + r.oy
+      let behind = Math.sin(t) < 0
+      if (VIEW.on) {
+        // 납작한 타원 = 기울어진 원. 기울기만큼 깊이(z)를 되살려서 돌린다
+        const ez = Math.sin(t) * Math.sqrt(Math.max(0, r.rx * r.rx - ry * ry)) * wob * (1 + w)
+        view(X, Y, ez); X = V3.x; Y = V3.y
+        behind = V3.z < 0
+      }
       const hidden = behind && r.occ > 0 && Math.hypot(X / r.occx, Y) < r.occ
       OUT.x = X / 150
       OUT.y = Y / 150
@@ -362,8 +384,15 @@ export function evalPoint(c: Cloud, i: number, time: number) {
       const cl = 0.6 + 0.4 * Math.sin(x * 0.08 - time * 0.9)
       const dop = x < 0 ? 1 : 0.62
       const edge = Math.min(1, (138 - ax) / 12)
-      OUT.x = x / 150
-      OUT.y = (p[o + 1] * th + x * 0.05) / 150
+      let X = x, Y = p[o + 1] * th + x * 0.05
+      if (VIEW.on) {
+        // 옆에서 본 원반: 점마다 정해진 깊이를 줘서 돌리면 원반이 펼쳐진다
+        const u = Math.sin(i * 12.9898) * 43758.5453
+        const zz = (u - Math.floor(u) - 0.5) * 2 * Math.sqrt(Math.max(0, 138 * 138 - x * x))
+        view(X, Y, zz); X = V3.x; Y = V3.y
+      }
+      OUT.x = X / 150
+      OUT.y = Y / 150
       OUT.a = dop * cl * p[o + 2] * (ax < H ? 1 : Math.max(0.35, 1 - (ax - H) / 130)) * edge
       OUT.rim = 1
       return

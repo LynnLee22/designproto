@@ -5,7 +5,7 @@
 // - 밝기: 기울일수록(level) 점이 밝아지고 커진다. 화면 전체 색은 바꾸지 않는다
 import { useEffect, useRef } from "react"
 import type { PlanetKind } from "../planets"
-import { COLORS, OUT, evalPoint, getCloud } from "../lib/particles"
+import { COLORS, OUT, evalPoint, getCloud, setView } from "../lib/particles"
 
 type Props = {
   planet: PlanetKind
@@ -18,6 +18,8 @@ type Props = {
   cy: number
   unit: number
   copies?: number
+  sample?: number // 점 일부만 그리기 (도감 카드처럼 작게 여러 개 그릴 때 0.3 등)
+  interactive?: boolean // 드래그로 돌려 보기 (도감)
 }
 
 const STEPS = 4 // 밝기 단계
@@ -38,6 +40,22 @@ export function Orb(props: Props) {
     const cnt = new Int32Array(NB)
     let cap = 0
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    // 드래그 회전: 손을 따라 돌고, 놓으면 관성으로 조금 더 돌다가 멈춘다
+    let yaw = 0, pitch = 0, vy = 0, vp = 0, drag = false, px = 0, py = 0
+    const down = (e: PointerEvent) => { drag = true; px = e.clientX; py = e.clientY; cv.setPointerCapture(e.pointerId) }
+    const move = (e: PointerEvent) => {
+      if (!drag) return
+      const dx = e.clientX - px, dy = e.clientY - py
+      px = e.clientX; py = e.clientY
+      yaw += dx * 0.01; pitch = Math.max(-1.45, Math.min(1.45, pitch - dy * 0.01))
+      vy = dx * 0.6; vp = -dy * 0.6
+    }
+    const up = () => { drag = false }
+    const inter = !!live.current.interactive
+    if (inter) {
+      cv.addEventListener("pointerdown", down); cv.addEventListener("pointermove", move)
+      cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up)
+    }
 
     const draw = (now: number) => {
       const L = live.current
@@ -67,9 +85,15 @@ export function Orb(props: Props) {
       const base = Math.max(1, Math.sqrt(L.unit / 150) * 1.25 * k * (1 + 0.3 * L.level) * ((L.copies ?? 1) > 1 ? 0.8 : 1))
       const count = Math.floor(cloud.n * (0.27 + 0.73 * ease))
       const warp = (0.028 + 0.02 * L.level) * ease
+      if (!drag) {
+        vy *= Math.max(0, 1 - dt * 2.5); vp *= Math.max(0, 1 - dt * 2.5)
+        yaw += vy * dt; pitch = Math.max(-1.45, Math.min(1.45, pitch + vp * dt))
+      }
+      setView(yaw, pitch)
+      const stride = L.sample && L.sample < 1 ? Math.max(1, Math.round(1 / L.sample)) : 1
 
       ctx.clearRect(0, 0, bw, bh)
-      for (let j = 0; j < count; j++) {
+      for (let j = 0; j < count; j += stride) {
         const i = cloud.order[j]
         const d4 = i * 4
         const ang = cloud.dust[d4] + dustT * cloud.dust[d4 + 3]
@@ -119,8 +143,18 @@ export function Orb(props: Props) {
       raf = requestAnimationFrame(draw)
     }
     raf = requestAnimationFrame(draw)
-    return () => cancelAnimationFrame(raf)
+    return () => {
+      cancelAnimationFrame(raf)
+      setView(0, 0)
+      if (inter) {
+        cv.removeEventListener("pointerdown", down); cv.removeEventListener("pointermove", move)
+        cv.removeEventListener("pointerup", up); cv.removeEventListener("pointercancel", up)
+      }
+    }
   }, [])
 
-  return <canvas ref={ref} className="orb-canvas" style={{ width: props.width, height: props.height }} aria-hidden="true" />
+  return (
+    <canvas ref={ref} className="orb-canvas" aria-hidden="true"
+      style={{ width: props.width, height: props.height, cursor: props.interactive ? "grab" : undefined, touchAction: props.interactive ? "none" : undefined }} />
+  )
 }

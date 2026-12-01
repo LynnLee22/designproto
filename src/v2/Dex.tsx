@@ -1,6 +1,6 @@
 // 도감: 카드 8장, 카드를 누르면 그 천체를 3D 로 크게 보고 드래그로 돌려 볼 수 있다
 import { useState } from "react"
-import { Model3D } from "./Model3D"
+import { Orb } from "./Orb"
 import { Deg, Meter } from "./ui"
 import { PLANETS, getPlanet, type PlanetKind } from "../planets"
 
@@ -13,6 +13,7 @@ export function Dex({ found, angle, wide, onClose }: Props) {
   const p = open ? getPlanet(open) : null
   const ok = p ? found.has(p.id) : false
   const big = wide ? 420 : 300
+  const thumb = wide ? 200 : 140
 
   return (
     <div className="dex" role="dialog" aria-label="도감" onClick={onClose}>
@@ -31,7 +32,9 @@ export function Dex({ found, angle, wide, onClose }: Props) {
         {p ? (
           <div className="dex-detail">
             <div className="dex-stage">
-              <Model3D key={p.id} planet={p.id} size={big} scale={0.3} density={1} interactive dim={!ok} />
+              <div style={{ position: "relative", width: big, height: big, maxWidth: "100%", opacity: ok ? 1 : 0.35, filter: ok ? undefined : "grayscale(1)" }}>
+                <Orb key={p.id} planet={p.id} form={1} level={0.7} swirl={0} width={big} height={big} cx={big / 2} cy={big / 2} unit={big * 0.42} interactive />
+              </div>
             </div>
             <div className="dex-hint">드래그해서 돌려 보세요</div>
             <div className="planet-name" style={{ fontSize: wide ? 26 : 20, marginTop: 18 }}>{p.name}</div>
@@ -62,7 +65,11 @@ export function Dex({ found, angle, wide, onClose }: Props) {
                     <span className="tag" style={{ fontSize: 8 }}>{pad2(q.index)}</span>
                     <span className="dex-angle"><Deg v={q.angle} sign /></span>
                   </div>
-                  <div className="dex-thumb"><Model3D planet={q.id} size={wide ? 200 : 140} scale={0.3} density={0.35} dim={!has} /></div>
+                  <div className="dex-thumb" style={{ opacity: has ? 1 : 0.35, filter: has ? undefined : "grayscale(1)" }}>
+                    <div style={{ position: "relative", width: thumb, height: thumb }}>
+                      <Orb planet={q.id} form={1} level={0.5} swirl={0} width={thumb} height={thumb} cx={thumb / 2} cy={thumb / 2} unit={thumb * 0.42} sample={0.4} />
+                    </div>
+                  </div>
                   <div className="dex-name">{q.name}</div>
                   <div className="dex-ko">{has ? q.nameKo : "아직 찾지 못함"}</div>
                 </button>
