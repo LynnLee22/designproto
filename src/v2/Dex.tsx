@@ -1,5 +1,5 @@
 // 도감: 카드 8장, 카드를 누르면 그 천체를 3D 로 크게 보고 드래그로 돌려 볼 수 있다
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Orb } from "./Orb"
 import { Deg, Meter } from "./ui"
 import { PLANETS, getPlanet, type PlanetKind } from "../planets"
@@ -13,10 +13,17 @@ export function Dex({ found, angle, wide, onClose }: Props) {
   const p = open ? getPlanet(open) : null
   const ok = p ? found.has(p.id) : false
   const big = wide ? 420 : 300
+  // 바깥을 누르거나 Esc: 상세 화면이면 도감 목록으로, 목록이면 닫기
+  const back = () => (open ? setOpen(null) : onClose())
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => { if (e.key === "Escape") back() }
+    window.addEventListener("keydown", on)
+    return () => window.removeEventListener("keydown", on)
+  })
   const thumb = wide ? 200 : 140
 
   return (
-    <div className="dex" role="dialog" aria-label="도감" onClick={onClose}>
+    <div className="dex" role="dialog" aria-label="도감" onClick={back}>
       <div className="glass dex-panel" style={p ? { width: "min(640px, 100%)" } : undefined} onClick={(e) => e.stopPropagation()}>
         <div className="dex-top">
           {p ? (
