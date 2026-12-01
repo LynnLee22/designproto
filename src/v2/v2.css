@@ -123,7 +123,7 @@ button { border: 0; font: inherit; color: inherit; cursor: pointer; background: 
 .dex { position: fixed; inset: 0; background: rgb(8 6 5 / 0.7); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); display: grid; place-items: center; z-index: 20; padding: 16px; overflow-y: auto; }
 .dex-panel { width: min(1040px, 100%); padding: 28px; background: rgb(14 12 11 / 0.6) !important; }
 .dex-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; gap: 12px; }
-.dex-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.dex-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; gap: 14px; }
 @media (max-width: 767px) { .dex-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } .dex-panel { padding: 18px; } }
 
 .dex-card {
@@ -134,6 +134,8 @@ button { border: 0; font: inherit; color: inherit; cursor: pointer; background: 
 }
 .dex-card:hover { transform: translateY(-3px); background: rgb(255 255 255 / 0.035); box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.12), inset 0 0 0 1px rgb(255 255 255 / 0.08); }
 .dex-card:active { transform: scale(0.97); }
+.dex-card.locked { min-height: 306px; display: grid; place-items: center; cursor: default; font-size: 12px; color: var(--moss-dim); background: rgb(255 255 255 / 0.008); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.03); }
+.dex-card.locked:hover, .dex-card.locked:active { transform: none; background: rgb(255 255 255 / 0.008); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.03); }
 .dex-card.found::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: -30px; height: 60px; border-radius: 50%; background: rgb(235 70 4 / 0.35); filter: blur(28px); pointer-events: none; }
 .dex-thumb { aspect-ratio: 1; display: grid; place-items: center; margin: 4px 0 10px; }
 .dex-meta { display: flex; justify-content: space-between; align-items: baseline; }
@@ -178,3 +180,5 @@ button { border: 0; font: inherit; color: inherit; cursor: pointer; background: 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+@media (max-width: 767px) { .dex-card.locked { min-height: 230px; } }

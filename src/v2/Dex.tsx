@@ -68,19 +68,27 @@ export function Dex({ found, angle, wide, onClose }: Props) {
           <div className="dex-grid">
             {PLANETS.map((q, i) => {
               const has = found.has(q.id)
+              const delay = { animationDelay: `${80 + i * 45}ms` }
+              // 아직 못 찾은 천체: 그래픽, 이름, 각도 없이 문구만. 누를 수도 없다
+              if (!has)
+                return (
+                  <div key={q.id} className="dex-card locked" style={delay} aria-disabled="true">
+                    <span>아직 찾지 못함</span>
+                  </div>
+                )
               return (
-                <button key={q.id} className={`dex-card ${has ? "found" : ""}`} style={{ animationDelay: `${80 + i * 45}ms` }} onClick={() => setOpen(q.id)}>
+                <button key={q.id} className="dex-card found" style={delay} onClick={() => setOpen(q.id)}>
                   <div className="dex-meta">
                     <span className="tag" style={{ fontSize: 8 }}>{pad2(q.index)}</span>
                     <span className="dex-angle"><Deg v={q.angle} sign /></span>
                   </div>
-                  <div className="dex-thumb" style={{ opacity: has ? 1 : 0.35, filter: has ? undefined : "grayscale(1)" }}>
+                  <div className="dex-thumb">
                     <div style={{ position: "relative", width: thumb, height: thumb }}>
                       <Orb planet={q.id} form={1} level={0.5} swirl={0} width={thumb} height={thumb} cx={thumb / 2} cy={thumb / 2} unit={thumb * 0.42} sample={0.4} />
                     </div>
                   </div>
                   <div className="dex-name">{q.name}</div>
-                  <div className="dex-ko">{has ? q.nameKo : "아직 찾지 못함"}</div>
+                  <div className="dex-ko">{q.nameKo}</div>
                 </button>
               )
             })}
