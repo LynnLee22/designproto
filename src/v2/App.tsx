@@ -118,12 +118,26 @@ export default function App() {
 
   const values = useMemo(() => (connected ? readings.map((r) => r.value - offset) : demoHistory), [connected, readings, demoHistory, offset])
 
+  // 데모 바 초기화: 연결할 때도, 해제할 때도 가운데(0°)로. 0° 맞추기 값도 지운다
+  const resetDemo = () => {
+    setDemoAngle(0)
+    setOffset(0)
+    setDemoHistory(Array.from({ length: MAX_POINTS }, () => 0))
+  }
+  const prevStatus = useRef<Status>("disconnected")
+  useEffect(() => {
+    const was = prevStatus.current
+    prevStatus.current = status
+    if ((was === "connected") !== (status === "connected")) resetDemo()
+  }, [status])
+
   const onSensor = async () => {
     if (connected) {
       await disconnectSensor()
       setStatus("disconnected")
       return
     }
+    resetDemo()
     await connectSensor({
       onInit: (rows) => setReadings(rows),
       onReading: (row) => setReadings((rs) => [...rs, row].slice(-MAX_POINTS)),

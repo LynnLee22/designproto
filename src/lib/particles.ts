@@ -287,7 +287,8 @@ export function getCloud(kind: PlanetKind, copies = 1) {
 export const OUT = { x: 0, y: 0, a: 0, rim: 0 }
 
 // 보는 방향 (도감에서 드래그로 돌릴 때만 on). 꺼져 있으면 기존과 완전히 같다
-// 구체, 표면, 고리, 원반은 3D 로 돌아가고, 웜홀 테두리, 테서랙트, 빛줄기 같은 평면 요소는 납작한 판처럼 함께 돈다
+// 구체, 표면, 고리, 원반은 3D 로 돌아가고, 테서랙트와 빛줄기는 납작한 판처럼 함께 돈다
+// 대기, 빛 고리, 웜홀 테두리(POLAR)는 둘레를 감싸는 빛이라 항상 화면을 향한다
 export const VIEW = { on: false, cy: 1, sy: 0, cp: 1, sp: 0 }
 export function setView(yaw: number, pitch: number) {
   VIEW.on = yaw !== 0 || pitch !== 0
@@ -370,9 +371,15 @@ export function evalPoint(c: Cloud, i: number, time: number) {
       let a = p[o + 3]
       if (mode === 1) a *= 0.5 + 0.5 * (0.5 + 0.5 * Math.sin(2 * f + time * 0.6))
       else if (mode === 2) a *= 0.55 + 0.45 * (0.5 + 0.5 * Math.cos(f + Math.PI))
-      OUT.x = (Math.cos(f) * rr) / 150
-      OUT.y = (Math.sin(f) * rr * p[o + 2]) / 150
-      if (VIEW.on) { view(OUT.x, OUT.y, 0); OUT.x = V3.x; OUT.y = V3.y }
+      let r2 = rr
+      if (VIEW.on) {
+        // 대기, 빛 고리, 웜홀 테두리는 어느 방향에서 봐도 천체 둘레를 감싸는 빛이라 돌려도 항상 화면을 향한다
+        // 대신 빛이 테두리를 따라 흐르고 숨 쉬듯 부풀어서 멈춰 보이지 않게
+        a *= 0.55 + 0.45 * Math.sin(3 * f - time * 1.3 + rr * 0.05)
+        r2 = rr * (1 + 0.025 * Math.sin(time * 0.9 + f * 2))
+      }
+      OUT.x = (Math.cos(f) * r2) / 150
+      OUT.y = (Math.sin(f) * r2 * p[o + 2]) / 150
       OUT.a = a
       OUT.rim = 1
       return
