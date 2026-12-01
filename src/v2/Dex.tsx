@@ -14,7 +14,9 @@ export function Dex({ found, angle, wide, onClose }: Props) {
   const ok = p ? found.has(p.id) : false
   const big = wide ? 420 : 300
   // 바깥을 누르거나 Esc: 상세 화면이면 도감 목록으로, 목록이면 닫기
-  const back = () => (open ? setOpen(null) : onClose())
+  const [leaving, setLeaving] = useState(false)
+  const close = () => { if (leaving) return; setLeaving(true); setTimeout(onClose, 220) }
+  const back = () => (open ? setOpen(null) : close())
   useEffect(() => {
     const on = (e: KeyboardEvent) => { if (e.key === "Escape") back() }
     window.addEventListener("keydown", on)
@@ -23,8 +25,8 @@ export function Dex({ found, angle, wide, onClose }: Props) {
   const thumb = wide ? 200 : 140
 
   return (
-    <div className="dex" role="dialog" aria-label="도감" onClick={back}>
-      <div className="glass dex-panel" style={p ? { width: "min(640px, 100%)" } : undefined} onClick={(e) => e.stopPropagation()}>
+    <div className={`dex${leaving ? " is-leaving" : ""}`} role="dialog" aria-label="도감" onClick={back}>
+      <div key={p ? "detail" : "grid"} className="glass dex-panel" style={p ? { width: "min(640px, 100%)" } : undefined} onClick={(e) => e.stopPropagation()}>
         <div className="dex-top">
           {p ? (
             <button className="btn btn-glass back" onClick={() => setOpen(null)}><span>← 도감</span></button>
@@ -64,10 +66,10 @@ export function Dex({ found, angle, wide, onClose }: Props) {
           </div>
         ) : (
           <div className="dex-grid">
-            {PLANETS.map((q) => {
+            {PLANETS.map((q, i) => {
               const has = found.has(q.id)
               return (
-                <button key={q.id} className={`dex-card ${has ? "found" : ""}`} onClick={() => setOpen(q.id)}>
+                <button key={q.id} className={`dex-card ${has ? "found" : ""}`} style={{ animationDelay: `${80 + i * 45}ms` }} onClick={() => setOpen(q.id)}>
                   <div className="dex-meta">
                     <span className="tag" style={{ fontSize: 8 }}>{pad2(q.index)}</span>
                     <span className="dex-angle"><Deg v={q.angle} sign /></span>

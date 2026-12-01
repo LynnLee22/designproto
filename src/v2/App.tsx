@@ -157,7 +157,7 @@ export default function App() {
     { label: "떨어진 거리", value: <Deg v={distance} />, ratio: 1 - Math.min(distance, 10) / 10 },
   ]
 
-  const sensorLabel = status === "connected" ? "연결됨" : status === "connecting" ? "연결 중" : status === "error" ? "다시 연결" : "센서 연결"
+  const sensorLabel = status === "connected" ? "연결 해제" : status === "connecting" ? "연결 중" : status === "error" ? "다시 연결" : "센서 연결"
   const sensorClass = status === "connected" ? "btn btn-primary" : `btn btn-glass${status === "connecting" ? " is-connecting" : ""}${status === "error" ? " is-error" : ""}`
 
   // ---------- 웹 무대 1440 × 1080 ----------
@@ -267,7 +267,7 @@ export default function App() {
   )
 
   const SW = wide ? 1440 : 390, SH = wide ? 1080 : 844
-  const scale = wide ? Math.min(vp.w / SW, (vp.h - (connected ? 0 : 48)) / SH) : vp.w / SW
+  const scale = wide ? Math.min(vp.w / SW, (vp.h - 48) / SH) : vp.w / SW
 
   return (
     <div className="app">
@@ -275,10 +275,10 @@ export default function App() {
         <div className="stage" style={{ width: SW, height: SH, transform: `scale(${scale})` }}>{wide ? web : mobile}</div>
       </div>
 
-      {!connected && (
-        <label className="demo">
+      {(
+        <label className={`demo${connected ? " is-hidden" : ""}`} aria-hidden={connected}>
           <span className="tag" style={{ fontSize: 10 }}>DEMO</span>
-          <input type="range" min={ANGLE_MIN} max={ANGLE_MAX} step={0.1} value={demoAngle} onChange={(e) => setDemoAngle(parseFloat(e.target.value))} aria-label="기울기 데모" />
+          <input type="range" min={ANGLE_MIN} max={ANGLE_MAX} step={0.1} value={demoAngle} onChange={(e) => setDemoAngle(parseFloat(e.target.value))} disabled={connected} aria-label="기울기 데모" />
         </label>
       )}
 
