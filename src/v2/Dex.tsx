@@ -1,0 +1,76 @@
+// 도감: 카드 8장, 카드를 누르면 그 천체를 3D 로 크게 보고 드래그로 돌려 볼 수 있다
+import { useState } from "react"
+import { Model3D } from "./Model3D"
+import { Deg, Meter } from "./ui"
+import { PLANETS, getPlanet, type PlanetKind } from "../planets"
+
+const pad2 = (n: number) => String(n).padStart(2, "0")
+
+type Props = { found: Set<PlanetKind>; angle: number; wide: boolean; onClose: () => void }
+
+export function Dex({ found, angle, wide, onClose }: Props) {
+  const [open, setOpen] = useState<PlanetKind | null>(null)
+  const p = open ? getPlanet(open) : null
+  const ok = p ? found.has(p.id) : false
+  const big = wide ? 420 : 300
+
+  return (
+    <div className="dex" role="dialog" aria-label="도감" onClick={onClose}>
+      <div className="glass dex-panel" style={p ? { width: "min(640px, 100%)" } : undefined} onClick={(e) => e.stopPropagation()}>
+        <div className="dex-top">
+          {p ? (
+            <button className="btn btn-glass back" onClick={() => setOpen(null)}><span>← 도감</span></button>
+          ) : (
+            <span className="tag moss" style={{ fontSize: 11 }}>COLLECTION</span>
+          )}
+          <span className="t-wide" style={{ fontSize: 11, color: "var(--moss)" }}>
+            {p ? <>{pad2(p.index)} / {pad2(PLANETS.length)}</> : <>{found.size} / {PLANETS.length}</>}
+          </span>
+        </div>
+
+        {p ? (
+          <div className="dex-detail">
+            <div className="dex-stage">
+              <Model3D key={p.id} planet={p.id} size={big} scale={0.3} density={1} interactive dim={!ok} />
+            </div>
+            <div className="dex-hint">드래그해서 돌려 보세요</div>
+            <div className="planet-name" style={{ fontSize: wide ? 26 : 20, marginTop: 18 }}>{p.name}</div>
+            <div className="planet-note" style={{ marginTop: 8 }}>{ok ? p.note : "아직 찾지 못한 천체"}</div>
+            <div className="dex-desc">{p.description[0]}<br />{p.description[1]}</div>
+            <div className="dex-stats">
+              {[
+                { label: "중심 각도", value: <Deg v={p.angle} sign />, ratio: Math.abs(p.angle) / 45 },
+                { label: "입자 개수", value: p.particles.toLocaleString(), ratio: p.particles / 14000 },
+                { label: "고리 밀도", value: `${Math.round(p.ringDensity * 100)}%`, ratio: p.ringDensity },
+                { label: "지금과의 거리", value: <Deg v={Math.abs(p.angle - angle)} />, ratio: 1 - Math.min(Math.abs(p.angle - angle), 45) / 45 },
+              ].map((it) => (
+                <div key={it.label}>
+                  <div className="label" style={{ marginBottom: 8 }}>{it.label}</div>
+                  <Meter ratio={it.ratio} bars={wide ? 25 : 16} />
+                  <div className="value">{it.value}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="dex-grid">
+            {PLANETS.map((q) => {
+              const has = found.has(q.id)
+              return (
+                <button key={q.id} className={`dex-card ${has ? "found" : ""}`} onClick={() => setOpen(q.id)}>
+                  <div className="dex-meta">
+                    <span className="tag" style={{ fontSize: 8 }}>{pad2(q.index)}</span>
+                    <span className="dex-angle"><Deg v={q.angle} sign /></span>
+                  </div>
+                  <div className="dex-thumb"><Model3D planet={q.id} size={wide ? 200 : 140} scale={0.3} density={0.35} dim={!has} /></div>
+                  <div className="dex-name">{q.name}</div>
+                  <div className="dex-ko">{has ? q.nameKo : "아직 찾지 못함"}</div>
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

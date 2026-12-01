@@ -5,6 +5,8 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { Orb } from "./Orb"
 import { ArcDial } from "./ArcDial"
 import { Telemetry } from "./Telemetry"
+import { Dex } from "./Dex"
+import { Deg, Meter } from "./ui"
 import { DexIcon, ParticleIcon, ZeroIcon } from "../components/Header"
 import { connectSensor, disconnectSensor, type Reading, type Status } from "../lib/device"
 import { PLANETS, TODAY_TARGET_ID, getPlanet, nearestPlanet, type PlanetKind } from "../planets"
@@ -13,10 +15,6 @@ import { ANGLE_MAX, ANGLE_MIN, FOUND_RANGE, GATHER_RANGE, HOLD_MS, MAX_POINTS, P
 const pad2 = (n: number) => String(n).padStart(2, "0")
 const getScreenLevel = (angle: number) => clamp((Math.abs(angle) - 3) / (45 - 3), 0, 1)
 
-function Deg({ v, sign = false }: { v: number; sign?: boolean }) {
-  const s = (sign && v > 0 ? "+" : "") + v.toFixed(1)
-  return <>{s}<span className="deg">°</span></>
-}
 function At({ x, y, w, h, style, className, children, onClick }: { x: number; y: number; w?: number; h?: number; style?: CSSProperties; className?: string; children?: ReactNode; onClick?: () => void }) {
   return <div className={className} onClick={onClick} style={{ position: "absolute", left: x, top: y, width: w, height: h, ...style }}>{children}</div>
 }
@@ -25,19 +23,6 @@ function Center({ cx, y, children, className, style }: { cx: number; y: number; 
 }
 function Mid({ x, y, children, className }: { x: number; y: number; children: ReactNode; className?: string }) {
   return <div className={className} style={{ position: "absolute", left: x, top: y, transform: "translate(-50%, -50%)", whiteSpace: "nowrap" }}>{children}</div>
-}
-
-const METER = ["#5c1f1a", "#a8320a", "#eb4604", "#f77e0d", "#ffd2a6"]
-function Meter({ ratio, bars = 25 }: { ratio: number; bars?: number }) {
-  const on = Math.round(clamp(ratio, 0, 1) * bars)
-  return (
-    <div className="meter" aria-hidden="true">
-      {Array.from({ length: bars }, (_, i) => {
-        const c = METER[Math.min(METER.length - 1, Math.floor((i / bars) * METER.length))]
-        return <span key={i} className={i < on ? "on" : ""} style={i < on ? { background: c, color: c, height: 8 + 6 * (i / bars) } : { height: 8 + 6 * (i / bars) }} />
-      })}
-    </div>
-  )
 }
 
 // 배경: 다이얼 아래 어두운 행성과 그 가장자리 빛, 그리고 희미한 안개 빛
@@ -147,6 +132,13 @@ export default function App() {
   }
   useEffect(() => () => void disconnectSensor(), [])
 
+  // 0° 맞추기: 센서가 있으면 지금 각도를 0으로, 데모일 때는 슬라이더를 가운데로
+  const atZero = Math.abs(angle) < 0.05
+  const onZero = () => {
+    if (connected) setOffset(raw)
+    else { setOffset(0); setDemoAngle(0) }
+  }
+
   useEffect(() => {
     if (connected) return
     const on = (e: KeyboardEvent) => {
@@ -166,7 +158,7 @@ export default function App() {
   ]
 
   const sensorLabel = status === "connected" ? "연결됨" : status === "connecting" ? "연결 중" : status === "error" ? "다시 연결" : "센서 연결"
-  const sensorClass = status === "connected" ? "btn btn-lit" : `btn btn-glass${status === "connecting" ? " is-connecting" : ""}${status === "error" ? " is-error" : ""}`
+  const sensorClass = status === "connected" ? "btn btn-primary" : `btn btn-glass${status === "connecting" ? " is-connecting" : ""}${status === "error" ? " is-error" : ""}`
 
   // ---------- 웹 무대 1440 × 1080 ----------
   const web = (
@@ -176,7 +168,7 @@ export default function App() {
       <At x={80} y={42} className="t-wide" style={{ fontSize: 22, letterSpacing: "0.08em" }}>{PRODUCT.name}</At>
       <At x={80} y={78} style={{ fontSize: 13, color: "var(--moss)" }}>{PRODUCT.concept}</At>
       <At x={908} y={40} w={192} h={48}><button className={sensorClass} onClick={onSensor}><ParticleIcon size={18} /><span>{sensorLabel}</span></button></At>
-      <At x={1110} y={40} w={192} h={48}><button className="btn btn-glass" onClick={() => setOffset(raw)}><ZeroIcon size={18} /><span>0° 맞추기</span></button></At>
+      <At x={1110} y={40} w={192} h={48}><button className="btn btn-glass" onClick={onZero} disabled={atZero}><ZeroIcon size={18} /><span>0° 맞추기</span></button></At>
       <At x={1312} y={40} w={48} h={48}><button className="btn btn-round" onClick={() => setDexOpen(true)} aria-label="도감"><DexIcon size={16} /></button></At>
 
       <At x={80} y={128} w={1032} h={613} className="glass">
@@ -228,7 +220,7 @@ export default function App() {
       <At x={16} y={62} className="t-wide" style={{ fontSize: 14, letterSpacing: "0.08em" }}>{PRODUCT.name}</At>
       <At x={16} y={100} h={34} style={{ display: "flex", gap: 8 }}>
         <button className={`${sensorClass} btn-sm`} onClick={onSensor}><ParticleIcon size={12} /><span>{sensorLabel}</span></button>
-        <button className="btn btn-glass btn-sm" style={{ width: 70 }} onClick={() => setOffset(raw)}><ZeroIcon size={12} /><span>0°</span></button>
+        <button className="btn btn-glass btn-sm" style={{ width: 70 }} onClick={onZero} disabled={atZero}><ZeroIcon size={12} /><span>0°</span></button>
       </At>
       <At x={340} y={100} w={34} h={34}><button className="btn btn-round" onClick={() => setDexOpen(true)} aria-label="도감"><DexIcon size={11} /></button></At>
       <At x={16} y={156} className="tag" style={{ fontSize: 8 }}>TODAY</At>
@@ -290,32 +282,7 @@ export default function App() {
         </label>
       )}
 
-      {dexOpen && (
-        <div className="dex" role="dialog" aria-label="도감" onClick={() => setDexOpen(false)}>
-          <div className="glass dex-panel" onClick={(e) => e.stopPropagation()}>
-            <div className="dex-top">
-              <span className="tag moss" style={{ fontSize: 11 }}>COLLECTION</span>
-              <span className="t-wide" style={{ fontSize: 11, color: "var(--moss)" }}>{foundSet.size} / {PLANETS.length}</span>
-            </div>
-            <div className="dex-grid">
-              {PLANETS.map((p) => {
-                const ok = foundSet.has(p.id)
-                return (
-                  <div key={p.id} className={`dex-card ${ok ? "found" : ""}`}>
-                    <div className="tag" style={{ fontSize: 8 }}>{pad2(p.index)} / 08</div>
-                    <div className="dex-name">{p.name}</div>
-                    <div style={{ fontSize: 11, color: "var(--moss)" }}>{p.nameKo}</div>
-                    <div className="dex-row">
-                      <span className="dex-angle"><Deg v={p.angle} sign /></span>
-                      <span className="chip">{ok ? "FOUND" : "LOCKED"}</span>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-        </div>
-      )}
+      {dexOpen && <Dex found={foundSet} angle={angle} wide={wide} onClose={() => setDexOpen(false)} />}
       {targetFound && <div className="found-toast">FOUND  {target.name}</div>}
     </div>
   )
