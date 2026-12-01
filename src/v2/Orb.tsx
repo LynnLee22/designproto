@@ -92,7 +92,14 @@ export function Orb(props: Props) {
       }
       // 흔들림: 천체 전체가 천천히 좌우, 위아래로 기울어진다 (드래그한 각도 위에 더해짐)
       const sw = L.swing && !reduce ? 1 : 0
-      setView(yaw + sw * 0.55 * Math.sin(time * 0.45), pitch + sw * 0.22 * Math.sin(time * 0.31 + 1))
+      if (L.planet === "tesseract") {
+        // 테서랙트는 끝없이 깊은 통로라 조금만 돌려도 크게 바뀐다. 통로 안을 둘러보는 정도로만
+        const lim = 0.3
+        yaw = Math.max(-lim, Math.min(lim, yaw)); pitch = Math.max(-lim, Math.min(lim, pitch))
+        setView(yaw * 0.7 + sw * 0.12 * Math.sin(time * 0.45), pitch * 0.7 + sw * 0.08 * Math.sin(time * 0.31 + 1))
+      } else {
+        setView(yaw + sw * 0.55 * Math.sin(time * 0.45), pitch + sw * 0.22 * Math.sin(time * 0.31 + 1))
+      }
       const stride = L.sample && L.sample < 1 ? Math.max(1, Math.round(1 / L.sample)) : 1
 
       ctx.clearRect(0, 0, bw, bh)

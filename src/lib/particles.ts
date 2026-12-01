@@ -288,7 +288,7 @@ export function getCloud(kind: PlanetKind, copies = 1) {
 export const OUT = { x: 0, y: 0, a: 0, rim: 0 }
 
 // 보는 방향 (도감에서 드래그로 돌릴 때만 on). 꺼져 있으면 기존과 완전히 같다
-// 구체, 표면, 고리, 원반은 3D 로 돌아가고, 테서랙트와 빛줄기는 납작한 판처럼 함께 돈다
+// 구체, 표면, 고리, 원반은 3D 로 돌아가고, 테서랙트는 3D 책장 통로가 된다
 // 대기, 빛 고리, 웜홀 테두리(POLAR)는 둘레를 감싸는 빛이라 항상 화면을 향한다
 export const VIEW = { on: false, cy: 1, sy: 0, cp: 1, sp: 0 }
 export function setView(yaw: number, pitch: number) {
@@ -297,33 +297,18 @@ export function setView(yaw: number, pitch: number) {
 }
 const V3 = { x: 0, y: 0, z: 0 }
 
-// 도감의 테서랙트: 4차원 정육면체(초입방체)의 모서리 32개를 4차원에서 돌리고 3차원으로 비춘 뒤 다시 화면에 그린다
-// 바깥 정육면체와 안쪽 정육면체가 서로 안팎을 뒤집으며 흘러 들어가는 모양이 된다
-const HV: number[][] = []
-for (let v = 0; v < 16; v++) HV.push([v & 1 ? 1 : -1, v & 2 ? 1 : -1, v & 4 ? 1 : -1, v & 8 ? 1 : -1])
-const HE: [number, number][] = []
-for (let v = 0; v < 16; v++) for (let d = 0; d < 4; d++) if (!(v & (1 << d))) HE.push([v, v | (1 << d)])
-function hyper(i: number, time: number) {
-  const h = Math.sin(i * 78.233) * 43758.5453
-  const u = h - Math.floor(h)
-  const [A, B] = HE[i % 32]
-  const P = HV[A].map((a, k) => a + (HV[B][k] - a) * u)
-  const t1 = time * 0.35, t2 = time * 0.23
-  // x-w 평면, z-w 평면 회전 (4차원에서만 가능한 회전)
-  let x = P[0] * Math.cos(t1) - P[3] * Math.sin(t1)
-  let w = P[0] * Math.sin(t1) + P[3] * Math.cos(t1)
-  const z = P[2] * Math.cos(t2) - w * Math.sin(t2)
-  w = P[2] * Math.sin(t2) + w * Math.cos(t2)
-  const k = 1.6 / (3 - w) // 4차원 → 3차원 원근
-  const s = 78
-  view(x * k * s, P[1] * k * s, z * k * s)
-  x = V3.x
-  OUT.x = x / 150
-  OUT.y = V3.y / 150
-  const depth = 0.5 + 0.5 * Math.max(-1, Math.min(1, V3.z / 90))
-  OUT.a = (0.25 + 0.6 * depth) * (0.55 + 0.45 * (w + 1) / 2) * (0.75 + 0.25 * Math.sin(time * 2 + u * 9))
-  OUT.rim = 1
+// 도감의 테서랙트: 메인 화면의 "끝없이 이어지는 책장 통로"를 실제 3D 통로로 만든다
+// 정면에서는 메인 화면과 똑같이 보이고(원근이 같게 맞춤), 돌리면 통로 안쪽 깊이가 드러난다
+const TD = 420 // 카메라 거리 (정면 모습은 이 값과 상관없이 메인과 같다. 클수록 돌렸을 때 덜 일그러진다)
+function corridor(X: number, Y: number, Z: number) {
+  view(X, Y, Z)
+  const k = TD / Math.max(TD * 0.08, TD - V3.z)
+  OUT.x = (V3.x * k) / 150
+  OUT.y = (V3.y * k) / 150
+  return V3.z < TD * 0.9
 }
+const depthOf = (d: number) => TD * (1 - 1 / Math.max(0.02, Math.pow(d, 1.4)))
+
 function view(x: number, y: number, z: number) {
   const x1 = x * VIEW.cy + z * VIEW.sy, z1 = -x * VIEW.sy + z * VIEW.cy
   V3.x = x1; V3.y = y * VIEW.cp - z1 * VIEW.sp; V3.z = y * VIEW.sp + z1 * VIEW.cp
@@ -440,11 +425,28 @@ export function evalPoint(c: Cloud, i: number, time: number) {
     }
     case TFRAME:
     case TLINE: {
-      if (VIEW.on) { hyper(i, time); return }
       const k = p[o]
       const d = 0.12 + ((k / 7 + time * 0.025) % 1) * 0.88
       const s = 128 * Math.pow(d, 1.4)
       const fade = Math.min(1, (d - 0.12) / 0.12) * Math.min(1, (1 - d) / 0.08 + 0.2)
+      if (VIEW.on && c.kind === "tesseract") {
+        // 3D 통로: 정사각형 틀과 책장 세로선이 깊이 Z 에 놓이고 앞으로 흘러온다
+        const Z = depthOf(d)
+        let X: number, Y: number
+        if (c.type[i] === TFRAME) {
+          const side = p[o + 1], u = p[o + 2]
+          X = (side === 0 ? u : side === 1 ? 1 : side === 2 ? u : -1) * 128 + p[o + 3] * 0.6
+          Y = (side === 0 ? -1 : side === 1 ? u : side === 2 ? 1 : u) * 128 + p[o + 4] * 0.6
+          OUT.a = (0.25 + 0.75 * d) * (0.6 + 0.4 * p[o + 5]) * fade
+        } else {
+          X = (p[o + 1] / 3.5) * 128 + p[o + 3] * 0.4
+          Y = p[o + 2] * 128
+          OUT.a = (0.25 + 0.75 * d) * 0.55 * (0.5 + 0.5 * p[o + 4]) * fade
+        }
+        if (!corridor(X, Y, Z)) OUT.a = 0
+        OUT.rim = 1
+        return
+      }
       if (c.type[i] === TFRAME) {
         const side = p[o + 1], u = p[o + 2]
         const x = side === 0 ? u * s : side === 1 ? s : side === 2 ? u * s : -s
@@ -462,8 +464,14 @@ export function evalPoint(c: Cloud, i: number, time: number) {
       return
     }
     case RAY: {
-      if (VIEW.on && c.kind === "tesseract") { hyper(i, time); return }
       const tt = p[o + 2]
+      if (VIEW.on && c.kind === "tesseract") {
+        // 통로 모서리를 따라 소실점으로 모이는 빛줄기
+        const ok = corridor(p[o] * 128, p[o + 1] * 128, depthOf(Math.pow(Math.max(tt, 0.02), 1 / 1.4)))
+        OUT.a = ok ? (0.2 + 0.6 * tt) * (0.7 + 0.3 * Math.sin(time * 1.6 - tt * 7)) : 0
+        OUT.rim = 1
+        return
+      }
       OUT.x = (p[o] * 128 * tt) / 150
       OUT.y = (p[o + 1] * 128 * tt) / 150
       if (VIEW.on) { view(OUT.x, OUT.y, 0); OUT.x = V3.x; OUT.y = V3.y }
