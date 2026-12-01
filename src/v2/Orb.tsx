@@ -85,7 +85,7 @@ export function Orb(props: Props) {
       const bright = 0.6 + 0.5 * L.level + (f > 0.98 ? 0.08 : 0)
       const base = Math.max(1, Math.sqrt(L.unit / 150) * 1.25 * k * (1 + 0.3 * L.level) * ((L.copies ?? 1) > 1 ? 0.8 : 1))
       const count = Math.floor(cloud.n * (0.27 + 0.73 * ease))
-      const warp = (0.028 + 0.02 * L.level) * ease
+      const warp = L.planet === "tesseract" ? 0 : (0.028 + 0.02 * L.level) * ease // 테서랙트는 곧은 선이 살도록 일렁임 없음
       if (!drag) {
         vy *= Math.max(0, 1 - dt * 2.5); vp *= Math.max(0, 1 - dt * 2.5)
         yaw += vy * dt; pitch = Math.max(-1.45, Math.min(1.45, pitch + vp * dt))

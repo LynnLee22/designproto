@@ -17,6 +17,7 @@ type RingSpec = {
 }
 
 export type Cloud = {
+  kind: PlanetKind
   n: number
   type: Uint8Array
   colRim: Uint8Array // 가장자리에서 보이는 색
@@ -266,7 +267,7 @@ export function buildCloud(kind: PlanetKind, seed: number, copies = 1): Cloud {
     const t = order[i]; order[i] = order[j]; order[j] = t
   }
   return {
-    n, type: Uint8Array.from(b.type), colRim: Uint8Array.from(b.colRim), colIn: Uint8Array.from(b.colIn),
+    kind, n, type: Uint8Array.from(b.type), colRim: Uint8Array.from(b.colRim), colIn: Uint8Array.from(b.colIn),
     p: Float32Array.from(b.p), rings: b.rings, dust, tw, order,
   }
 }
@@ -295,6 +296,34 @@ export function setView(yaw: number, pitch: number) {
   VIEW.cy = Math.cos(yaw); VIEW.sy = Math.sin(yaw); VIEW.cp = Math.cos(pitch); VIEW.sp = Math.sin(pitch)
 }
 const V3 = { x: 0, y: 0, z: 0 }
+
+// 도감의 테서랙트: 4차원 정육면체(초입방체)의 모서리 32개를 4차원에서 돌리고 3차원으로 비춘 뒤 다시 화면에 그린다
+// 바깥 정육면체와 안쪽 정육면체가 서로 안팎을 뒤집으며 흘러 들어가는 모양이 된다
+const HV: number[][] = []
+for (let v = 0; v < 16; v++) HV.push([v & 1 ? 1 : -1, v & 2 ? 1 : -1, v & 4 ? 1 : -1, v & 8 ? 1 : -1])
+const HE: [number, number][] = []
+for (let v = 0; v < 16; v++) for (let d = 0; d < 4; d++) if (!(v & (1 << d))) HE.push([v, v | (1 << d)])
+function hyper(i: number, time: number) {
+  const h = Math.sin(i * 78.233) * 43758.5453
+  const u = h - Math.floor(h)
+  const [A, B] = HE[i % 32]
+  const P = HV[A].map((a, k) => a + (HV[B][k] - a) * u)
+  const t1 = time * 0.35, t2 = time * 0.23
+  // x-w 평면, z-w 평면 회전 (4차원에서만 가능한 회전)
+  let x = P[0] * Math.cos(t1) - P[3] * Math.sin(t1)
+  let w = P[0] * Math.sin(t1) + P[3] * Math.cos(t1)
+  const z = P[2] * Math.cos(t2) - w * Math.sin(t2)
+  w = P[2] * Math.sin(t2) + w * Math.cos(t2)
+  const k = 1.6 / (3 - w) // 4차원 → 3차원 원근
+  const s = 78
+  view(x * k * s, P[1] * k * s, z * k * s)
+  x = V3.x
+  OUT.x = x / 150
+  OUT.y = V3.y / 150
+  const depth = 0.5 + 0.5 * Math.max(-1, Math.min(1, V3.z / 90))
+  OUT.a = (0.25 + 0.6 * depth) * (0.55 + 0.45 * (w + 1) / 2) * (0.75 + 0.25 * Math.sin(time * 2 + u * 9))
+  OUT.rim = 1
+}
 function view(x: number, y: number, z: number) {
   const x1 = x * VIEW.cy + z * VIEW.sy, z1 = -x * VIEW.sy + z * VIEW.cy
   V3.x = x1; V3.y = y * VIEW.cp - z1 * VIEW.sp; V3.z = y * VIEW.sp + z1 * VIEW.cp
@@ -375,11 +404,15 @@ export function evalPoint(c: Cloud, i: number, time: number) {
       if (VIEW.on) {
         // 대기, 빛 고리, 웜홀 테두리는 어느 방향에서 봐도 천체 둘레를 감싸는 빛이라 돌려도 항상 화면을 향한다
         // 대신 빛이 테두리를 따라 흐르고 숨 쉬듯 부풀어서 멈춰 보이지 않게
-        a *= 0.55 + 0.45 * Math.sin(3 * f - time * 1.3 + rr * 0.05)
-        r2 = rr * (1 + 0.025 * Math.sin(time * 0.9 + f * 2))
+        if (c.kind !== "gargantua") {
+          a *= 0.55 + 0.45 * Math.sin(3 * f - time * 1.3 + rr * 0.05)
+          r2 = rr * (1 + 0.025 * Math.sin(time * 0.9 + f * 2))
+        }
       }
       OUT.x = (Math.cos(f) * r2) / 150
       OUT.y = (Math.sin(f) * r2 * p[o + 2]) / 150
+      // 가르강튀아의 빛 고리는 원반과 함께 기울어지는 편이 더 자연스러워서 판처럼 돌린다
+      if (VIEW.on && c.kind === "gargantua") { view(OUT.x, OUT.y, 0); OUT.x = V3.x; OUT.y = V3.y }
       OUT.a = a
       OUT.rim = 1
       return
@@ -407,6 +440,7 @@ export function evalPoint(c: Cloud, i: number, time: number) {
     }
     case TFRAME:
     case TLINE: {
+      if (VIEW.on) { hyper(i, time); return }
       const k = p[o]
       const d = 0.12 + ((k / 7 + time * 0.025) % 1) * 0.88
       const s = 128 * Math.pow(d, 1.4)
@@ -428,6 +462,7 @@ export function evalPoint(c: Cloud, i: number, time: number) {
       return
     }
     case RAY: {
+      if (VIEW.on && c.kind === "tesseract") { hyper(i, time); return }
       const tt = p[o + 2]
       OUT.x = (p[o] * 128 * tt) / 150
       OUT.y = (p[o + 1] * 128 * tt) / 150
