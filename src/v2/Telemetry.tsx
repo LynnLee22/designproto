@@ -2,7 +2,7 @@
 // - 줄마다 아주 흐린 실선이 끝까지 깔리고, 그 위에 점이 줄지어 빛난다 (가운데 점이 크고 밝다)
 // - 점 뒤로 옅은 빛 번짐, 기록 값이 큰 곳에는 큰 빛 덩어리가 천천히 떠오른다
 // - 군데군데 작은 숫자 표기 (계기 느낌)
-// - 찾는 중: 진폭 45%, 느리게, 색이 가라앉음 / 찾음: 진폭 100%, 빠르게 요동, 색이 살아남
+// - 찾는 중: 진폭 45%, 느리게, 주황 절반을 모스 색으로 / 찾음: 진폭 100%, 빠르게 요동
 import { useEffect, useRef } from "react"
 
 type Props = {
@@ -14,10 +14,11 @@ type Props = {
   vertical?: boolean
 }
 
+// 기존 사이트와 같은 색 비율 (주황, 모스, 살구, 크림)
 const PALETTE: [string, number][] = [
-  ["#eb4604", 26], ["#f77e0d", 22], ["#ffd2a6", 12], ["#a8320a", 12], ["#fff1e2", 7], ["#6e2238", 9], ["#a9b48c", 6],
+  ["#EB4604", 30], ["#F77E0D", 20], ["#99A57D", 18], ["#FFD9A8", 9], ["#8A2A04", 9], ["#6B735A", 7], ["#F2EFE8", 7],
 ]
-const HOT = new Set(["#eb4604", "#f77e0d", "#a8320a"])
+const HOT = new Set(["#EB4604", "#F77E0D", "#8A2A04"])
 const TOTAL = PALETTE.reduce((s, p) => s + p[1], 0)
 const hash = (i: number) => {
   const x = Math.sin(i * 127.1 + 311.7) * 43758.5453
@@ -107,7 +108,7 @@ export function Telemetry(props: Props) {
         const energy = Math.min(1, (Math.abs(vi) / 45) * 0.7 + 0.3)
         const r1 = hash(id), r2 = hash(id + 0.37), r3 = hash(id + 0.71), r4 = hash(id + 0.13)
         let c = pick(r1)
-        if (L.amp < 0.9 && HOT.has(c) && r4 < 0.5 * (1 - L.speed)) c = r4 < 0.2 ? "#6e2238" : "#a8320a"
+        if (L.amp < 0.9 && HOT.has(c) && r4 < 0.55 * (1 - L.speed)) c = r4 < 0.25 ? "#6B735A" : "#99A57D"
         const jitter = 0.5 + 0.5 * wave(time * freq + id * 0.73)
         const len = across * L.amp * (0.12 + 0.88 * (0.35 * energy + 0.25 * r2 + 0.4 * jitter))
         const mid = across / 2 + across * (r3 - 0.5) * 0.24 * L.amp + across * 0.05 * wave(time * freq * 0.7 + id) * L.amp
@@ -131,7 +132,7 @@ export function Telemetry(props: Props) {
         const s = (V ? 70 : 46) * (0.6 + 0.6 * r.e) * (0.7 + 0.3 * L.amp)
         const [gx, gy] = P(r.pos, r.mid)
         ctx.globalAlpha = (0.08 + 0.1 * L.speed) * bright
-        const img = glowSprite(HOT.has(r.c) ? r.c : "#f77e0d")
+        const img = glowSprite(HOT.has(r.c) ? r.c : "#99A57D")
         const sw = (V ? s * 2.2 : s) * k, sh = (V ? s : s * 2.2) * k
         ctx.drawImage(img, gx - sw / 2, gy - sh / 2, sw, sh)
       }

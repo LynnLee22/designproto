@@ -47,11 +47,11 @@ function Sky({ cx, cy, r, haze }: { cx: number; cy: number; r: number; haze: { x
       {haze.map((h, i) => (
         <div key={i} className="haze" style={{ left: h.x - h.s / 2, top: h.y - h.s / 2, width: h.s, height: h.s, background: `rgb(235 70 4 / ${h.o})` }} />
       ))}
-      <div className="horizon" style={{ left: cx - r * 1.5, top: cy - r * 1.5, width: r * 3, height: r * 3, background: "radial-gradient(closest-side, rgb(247 126 13 / 0.22), rgb(235 70 4 / 0.08) 60%, transparent)" }} />
+      <div className="horizon" style={{ left: cx - r * 1.5, top: cy - r * 1.5, width: r * 3, height: r * 3, background: "radial-gradient(closest-side, rgb(247 126 13 / 0.13), rgb(153 165 125 / 0.04) 60%, transparent)" }} />
       <div className="horizon" style={{
         left: cx - r, top: cy - r, width: r * 2, height: r * 2,
-        background: "radial-gradient(120% 60% at 50% 0%, #2a130b 0%, #120b08 35%, #0b0908 70%)",
-        boxShadow: `0 -1px 0 rgb(255 210 166 / 0.35), 0 ${-r * 0.06}px ${r * 0.16}px ${-r * 0.02}px rgb(235 70 4 / 0.35)`,
+        background: "radial-gradient(120% 60% at 50% 0%, #1d1510 0%, #100d0b 35%, #0b0908 70%)",
+        boxShadow: `0 -1px 0 rgb(242 239 232 / 0.22), 0 ${-r * 0.05}px ${r * 0.14}px ${-r * 0.02}px rgb(235 70 4 / 0.2)`,
       }} />
     </div>
   )
@@ -171,10 +171,10 @@ export default function App() {
   // ---------- 웹 무대 1440 × 1080 ----------
   const web = (
     <>
-      <Sky cx={596} cy={1437.6} r={395} haze={[{ x: 760, y: 330, s: 560, o: 0.1 }, { x: 1250, y: 860, s: 420, o: 0.08 }]} />
+      <Sky cx={596} cy={1437.6} r={385} haze={[{ x: 760, y: 330, s: 520, o: 0.05 }]} />
 
       <At x={80} y={42} className="t-wide" style={{ fontSize: 22, letterSpacing: "0.08em" }}>{PRODUCT.name}</At>
-      <At x={80} y={78} style={{ fontSize: 13, color: "var(--ink-3)" }}>{PRODUCT.concept}</At>
+      <At x={80} y={78} style={{ fontSize: 13, color: "var(--moss)" }}>{PRODUCT.concept}</At>
       <At x={908} y={40} w={192} h={48}><button className={sensorClass} onClick={onSensor}><ParticleIcon size={18} /><span>{sensorLabel}</span></button></At>
       <At x={1110} y={40} w={192} h={48}><button className="btn btn-glass" onClick={() => setOffset(raw)}><ZeroIcon size={18} /><span>0° 맞추기</span></button></At>
       <At x={1312} y={40} w={48} h={48}><button className="btn btn-round" onClick={() => setDexOpen(true)} aria-label="도감"><DexIcon size={16} /></button></At>
@@ -182,7 +182,7 @@ export default function App() {
       <At x={80} y={128} w={1032} h={613} className="glass">
         <Orb planet={nearest.id} form={form} level={level} swirl={swirl} width={1032} height={613} cx={614} cy={293} unit={337.5} copies={2} />
         <At x={36} y={30} className="tag">OBJECT {pad2(nearest.index)} / {pad2(PLANETS.length)}</At>
-        <At x={0} y={30} w={996} className="tag" style={{ textAlign: "right", color: "var(--glow)" }}>TARGET <Deg v={target.angle} /></At>
+        <At x={0} y={30} w={996} className="tag" style={{ textAlign: "right", color: "var(--signal)" }}>TARGET <Deg v={target.angle} /></At>
         {data.map((it, i) => {
           const y = [84, 204, 325, 445][i]
           return (
@@ -205,15 +205,15 @@ export default function App() {
       </At>
 
       <ArcDial angle={smooth} x={-237} y={768} width={1428} />
-      <Center cx={596} y={904} className="dial-number"><span style={{ fontSize: 112 }}>{smooth.toFixed(1)}</span></Center>
-      <Center cx={596} y={1030} className="tilt-label"><span style={{ fontSize: 11 }}><span className="deg">°</span> TILT</span></Center>
-      <Mid x={126} y={967} className="tag">-45<span className="deg">°</span></Mid>
-      <Center cx={596} y={748} className="tag">0<span className="deg">°</span></Center>
-      <Mid x={1066} y={967} className="tag">+45<span className="deg">°</span></Mid>
+      <Center cx={596} y={910} className="dial-number"><span style={{ fontSize: 100 }}>{smooth.toFixed(1)}</span></Center>
+      <Center cx={596} y={1032} className="tilt-label"><span style={{ fontSize: 11 }}><span className="deg">°</span> TILT</span></Center>
+      <Mid x={126} y={967} className="tag moss">-45<span className="deg">°</span></Mid>
+      <Center cx={596} y={752} className="tag moss">0<span className="deg">°</span></Center>
+      <Mid x={1066} y={967} className="tag moss">+45<span className="deg">°</span></Mid>
 
       <At x={1132} y={128} w={228} h={920} className="glass">
-        <At x={20} y={20} className="tag" style={{ fontSize: 8 }}>TELEMETRY</At>
-        <At x={0} y={20} w={208} className="tag" style={{ fontSize: 7, textAlign: "right", color: "var(--glow)" }}>NOW</At>
+        <At x={20} y={20} className="tag moss" style={{ fontSize: 8 }}>TELEMETRY</At>
+        <At x={0} y={20} w={208} className="tag moss" style={{ fontSize: 7, textAlign: "right" }}>NOW</At>
         <At x={22} y={64} w={184} h={790}><Telemetry values={values} found={isStar} level={level} width={184} height={790} vertical /></At>
         <At x={20} y={888} className="tag" style={{ fontSize: 7 }}>-60S</At>
       </At>
@@ -223,7 +223,7 @@ export default function App() {
   // ---------- 모바일 무대 390 × 844 ----------
   const mobile = (
     <>
-      <Sky cx={194.8} cy={1000.3} r={166} haze={[{ x: 240, y: 330, s: 300, o: 0.1 }]} />
+      <Sky cx={194.8} cy={1000.3} r={166} haze={[{ x: 240, y: 330, s: 280, o: 0.05 }]} />
 
       <At x={16} y={62} className="t-wide" style={{ fontSize: 14, letterSpacing: "0.08em" }}>{PRODUCT.name}</At>
       <At x={16} y={100} h={34} style={{ display: "flex", gap: 8 }}>
@@ -233,7 +233,7 @@ export default function App() {
       <At x={340} y={100} w={34} h={34}><button className="btn btn-round" onClick={() => setDexOpen(true)} aria-label="도감"><DexIcon size={11} /></button></At>
       <At x={16} y={156} className="tag" style={{ fontSize: 8 }}>TODAY</At>
       <At x={16} y={170} className="planet-name" style={{ fontSize: 13 }}>{target.name}</At>
-      <At x={0} y={164} w={374} style={{ fontSize: 18, fontWeight: 300, color: "var(--glow)", textAlign: "right" }}><Deg v={target.angle} /></At>
+      <At x={0} y={166} w={374} className="t-wide" style={{ fontSize: 15, color: "var(--signal)", textAlign: "right" }}><Deg v={target.angle} /></At>
 
       <At x={16} y={206} w={358} h={340} className="glass sm" onClick={() => isStar && setInfoOpen((o) => !o)}>
         {!infoOpen && <Orb planet={nearest.id} form={form} level={level} swirl={swirl} width={358} height={340} cx={179} cy={150} unit={200} />}
@@ -243,20 +243,20 @@ export default function App() {
             <At x={0} y={16} w={340} className="tag" style={{ fontSize: 7, textAlign: "right" }}>TAP TO RETURN</At>
             <At x={18} y={46} className="planet-name" style={{ fontSize: 24 }}>{nearest.name}</At>
             <At x={18} y={86} style={{ fontSize: 14, fontWeight: 500 }}>{nearest.nameKo}</At>
-            <At x={18} y={114} style={{ fontSize: 12, color: "var(--ink-2)", lineHeight: 1.65 }}>{nearest.description[0]}<br />{nearest.description[1]}</At>
+            <At x={18} y={114} style={{ fontSize: 12, color: "var(--moss)", lineHeight: 1.6 }}>{nearest.description[0]}<br />{nearest.description[1]}</At>
             <At x={18} y={172} w={322} h={1} style={{ background: "linear-gradient(90deg, rgb(255 255 255 / 0.1), transparent)" }} />
             {data.map((it, i) => (
               <At key={it.label} x={i % 2 ? 190 : 18} y={i < 2 ? 190 : 266}>
                 <div className="label" style={{ fontSize: 11 }}>{it.label}</div>
                 <div style={{ margin: "7px 0" }}><Meter ratio={it.ratio} bars={20} /></div>
-                <div className="value" style={{ fontSize: 21 }}>{it.value}</div>
+                <div className="value" style={{ fontSize: 20 }}>{it.value}</div>
               </At>
             ))}
           </>
         ) : isStar ? (
           <>
             <Center cx={179} y={284} className="planet-name" style={{ fontSize: 18 }}>{nearest.name}</Center>
-            <Center cx={179} y={310} className="planet-note" style={{ fontSize: 11 }}>{nearest.note}</Center>
+            <Center cx={179} y={310} className="planet-note" style={{ fontSize: 9 }}>{nearest.note}</Center>
           </>
         ) : (
           <Center cx={179} y={296} className="prompt" style={{ fontSize: 14 }}>램프를 기울여 천체를 찾아보세요</Center>
@@ -264,13 +264,13 @@ export default function App() {
       </At>
 
       <At x={16} y={558} w={358} h={149} className="glass sm">
-        <At x={16} y={12} className="tag" style={{ fontSize: 7 }}>TELEMETRY</At>
+        <At x={16} y={12} className="tag moss" style={{ fontSize: 7 }}>TELEMETRY</At>
         <At x={16} y={28} w={326} h={109}><Telemetry values={values} found={isStar} level={level} width={326} height={109} /></At>
       </At>
 
-      <ArcDial angle={smooth} x={-175} y={703} width={634} thin={1.6} />
-      <Center cx={195} y={762} className="dial-number"><span style={{ fontSize: 56 }}>{smooth.toFixed(1)}</span></Center>
-      <Center cx={195} y={820} className="tilt-label"><span style={{ fontSize: 7 }}><span className="deg">°</span> TILT</span></Center>
+      <ArcDial angle={smooth} x={-175} y={703} width={634} />
+      <Center cx={195} y={766} className="dial-number"><span style={{ fontSize: 50 }}>{smooth.toFixed(1)}</span></Center>
+      <Center cx={195} y={826} className="tilt-label"><span style={{ fontSize: 7 }}><span className="deg">°</span> TILT</span></Center>
     </>
   )
 
@@ -294,8 +294,8 @@ export default function App() {
         <div className="dex" role="dialog" aria-label="도감" onClick={() => setDexOpen(false)}>
           <div className="glass dex-panel" onClick={(e) => e.stopPropagation()}>
             <div className="dex-top">
-              <span className="tag" style={{ fontSize: 11 }}>COLLECTION</span>
-              <span style={{ fontSize: 15, fontWeight: 300, color: "var(--ink-2)" }}>{foundSet.size} / {PLANETS.length}</span>
+              <span className="tag moss" style={{ fontSize: 11 }}>COLLECTION</span>
+              <span className="t-wide" style={{ fontSize: 11, color: "var(--moss)" }}>{foundSet.size} / {PLANETS.length}</span>
             </div>
             <div className="dex-grid">
               {PLANETS.map((p) => {
@@ -304,7 +304,7 @@ export default function App() {
                   <div key={p.id} className={`dex-card ${ok ? "found" : ""}`}>
                     <div className="tag" style={{ fontSize: 8 }}>{pad2(p.index)} / 08</div>
                     <div className="dex-name">{p.name}</div>
-                    <div style={{ fontSize: 12, color: "var(--ink-2)" }}>{p.nameKo}</div>
+                    <div style={{ fontSize: 11, color: "var(--moss)" }}>{p.nameKo}</div>
                     <div className="dex-row">
                       <span className="dex-angle"><Deg v={p.angle} sign /></span>
                       <span className="chip">{ok ? "FOUND" : "LOCKED"}</span>

@@ -1,11 +1,11 @@
 // v2 입자 천체 (canvas). 움직임은 기존과 같고(lib/particles.ts), 보이는 방식만 바꿈
-// - 색: 점의 밝기(깊이)에 따라 짙은 와인색 → 주황 → 살구색 → 크림. 앞쪽 점은 크고 밝고, 뒤쪽 점은 작고 어둡다
+// - 색: 기존과 같이 흰색 바탕에 주황, 모스, 살구 점이 섞임. 앞쪽(밝은) 점은 크고, 뒤쪽 점은 작고 흐리다
 // - 둥근 점. 큰 점은 원, 작은 점은 사각형으로 그려서 빠르게
 // - 표면이 천천히 일렁인다 (반지름을 각도마다 조금씩 늘였다 줄였다)
 // - 밝기: 기울일수록(level) 점이 밝아지고 커진다. 화면 전체 색은 바꾸지 않는다
 import { useEffect, useRef } from "react"
 import type { PlanetKind } from "../planets"
-import { OUT, evalPoint, getCloud } from "../lib/particles"
+import { COLORS, OUT, evalPoint, getCloud } from "../lib/particles"
 
 type Props = {
   planet: PlanetKind
@@ -20,9 +20,8 @@ type Props = {
   copies?: number
 }
 
-const RAMP = ["#4a1626", "#8a2410", "#d2430a", "#f77e0d", "#ffb27a", "#fff1e2"]
-const MOSS = ["#4f5642", "#8c9672", "#c3cca6"]
-const NR = RAMP.length, NB = NR + MOSS.length
+const STEPS = 4 // 밝기 단계
+const NB = COLORS.length * STEPS
 
 export function Orb(props: Props) {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -77,7 +76,7 @@ export function Orb(props: Props) {
         const rr = cloud.dust[d4 + 1] * (1 + 0.07 * Math.sin(dustT * 0.8 + cloud.dust[d4] * 3))
         const dx = Math.cos(ang) * rr + 0.018 * Math.sin(time * 1.3 + i)
         const dy = Math.sin(ang) * rr * 0.9 + 0.018 * Math.cos(time * 1.1 + i * 1.7)
-        let x = dx, y = dy, a = Math.min(1, cloud.dust[d4 + 2] * 1.25 + 0.12), moss = false
+        let x = dx, y = dy, a = cloud.dust[d4 + 2], col = 0
         if (ease > 0.001) {
           evalPoint(cloud, i, time)
           let ox = OUT.x, oy = OUT.y
@@ -89,12 +88,12 @@ export function Orb(props: Props) {
           x = dx + (ox - dx) * ease
           y = dy + (oy - dy) * ease
           a = a + (OUT.a - a) * ease
-          if (ease > 0.35) moss = (OUT.rim > 0.6 ? cloud.colRim[i] : cloud.colIn[i]) === 2
+          if (ease > 0.35) col = OUT.rim > 0.6 ? cloud.colRim[i] : cloud.colIn[i]
         }
         const tw = 0.84 + 0.16 * Math.sin(time * cloud.tw[i * 2] + cloud.tw[i * 2 + 1])
         a = Math.min(1, a * bright * tw)
         if (a < 0.07) continue
-        const bi = moss ? NR + Math.min(2, Math.floor(a * 3)) : Math.min(NR - 1, Math.floor(a * NR))
+        const bi = col * STEPS + Math.min(STEPS - 1, Math.floor(a * STEPS))
         const q = cnt[bi]++ * 2
         buf[bi][q] = cx + x * unit
         buf[bi][q + 1] = cy + y * unit
@@ -102,10 +101,10 @@ export function Orb(props: Props) {
       for (let bi = 0; bi < NB; bi++) {
         const m = cnt[bi]
         if (!m) continue
-        const lv = bi < NR ? bi / (NR - 1) : (bi - NR) / 2
-        const s = base * (0.7 + 0.95 * lv)
-        ctx.fillStyle = bi < NR ? RAMP[bi] : MOSS[bi - NR]
-        ctx.globalAlpha = 0.55 + 0.45 * lv
+        const lv = (bi % STEPS) / (STEPS - 1)
+        const s = base * (0.75 + 0.8 * lv)
+        ctx.fillStyle = COLORS[Math.floor(bi / STEPS)]
+        ctx.globalAlpha = 0.3 + 0.7 * lv
         ctx.beginPath()
         const B = buf[bi]
         if (s >= 2.2) {
