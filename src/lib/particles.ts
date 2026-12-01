@@ -287,7 +287,7 @@ export function getCloud(kind: PlanetKind, copies = 1) {
 export const OUT = { x: 0, y: 0, a: 0, rim: 0 }
 
 // 보는 방향 (도감에서 드래그로 돌릴 때만 on). 꺼져 있으면 기존과 완전히 같다
-// 구체, 표면, 고리, 원반은 3D 로 돌아가고, 웜홀 테두리, 테서랙트, 빛줄기처럼 보는 방향에 따라 생기는 것은 그대로 화면을 향한다
+// 구체, 표면, 고리, 원반은 3D 로 돌아가고, 웜홀 테두리, 테서랙트, 빛줄기 같은 평면 요소는 납작한 판처럼 함께 돈다
 export const VIEW = { on: false, cy: 1, sy: 0, cp: 1, sp: 0 }
 export function setView(yaw: number, pitch: number) {
   VIEW.on = yaw !== 0 || pitch !== 0
@@ -372,6 +372,7 @@ export function evalPoint(c: Cloud, i: number, time: number) {
       else if (mode === 2) a *= 0.55 + 0.45 * (0.5 + 0.5 * Math.cos(f + Math.PI))
       OUT.x = (Math.cos(f) * rr) / 150
       OUT.y = (Math.sin(f) * rr * p[o + 2]) / 150
+      if (VIEW.on) { view(OUT.x, OUT.y, 0); OUT.x = V3.x; OUT.y = V3.y }
       OUT.a = a
       OUT.rim = 1
       return
@@ -415,6 +416,7 @@ export function evalPoint(c: Cloud, i: number, time: number) {
         OUT.y = (p[o + 2] * s) / 150
         OUT.a = (0.25 + 0.75 * d) * 0.55 * (0.5 + 0.5 * p[o + 4]) * fade
       }
+      if (VIEW.on) { view(OUT.x, OUT.y, 0); OUT.x = V3.x; OUT.y = V3.y }
       OUT.rim = 1
       return
     }
@@ -422,6 +424,7 @@ export function evalPoint(c: Cloud, i: number, time: number) {
       const tt = p[o + 2]
       OUT.x = (p[o] * 128 * tt) / 150
       OUT.y = (p[o + 1] * 128 * tt) / 150
+      if (VIEW.on) { view(OUT.x, OUT.y, 0); OUT.x = V3.x; OUT.y = V3.y }
       OUT.a = (0.2 + 0.6 * tt) * (0.7 + 0.3 * Math.sin(time * 1.6 - tt * 7))
       OUT.rim = 1
       return

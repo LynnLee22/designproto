@@ -20,6 +20,7 @@ type Props = {
   copies?: number
   sample?: number // 점 일부만 그리기 (도감 카드처럼 작게 여러 개 그릴 때 0.3 등)
   interactive?: boolean // 드래그로 돌려 보기 (도감)
+  swing?: boolean // 천체 전체가 천천히 좌우로 흔들리며 돌기 (도감)
 }
 
 const STEPS = 4 // 밝기 단계
@@ -89,7 +90,9 @@ export function Orb(props: Props) {
         vy *= Math.max(0, 1 - dt * 2.5); vp *= Math.max(0, 1 - dt * 2.5)
         yaw += vy * dt; pitch = Math.max(-1.45, Math.min(1.45, pitch + vp * dt))
       }
-      setView(yaw, pitch)
+      // 흔들림: 천체 전체가 천천히 좌우, 위아래로 기울어진다 (드래그한 각도 위에 더해짐)
+      const sw = L.swing && !reduce ? 1 : 0
+      setView(yaw + sw * 0.55 * Math.sin(time * 0.45), pitch + sw * 0.22 * Math.sin(time * 0.31 + 1))
       const stride = L.sample && L.sample < 1 ? Math.max(1, Math.round(1 / L.sample)) : 1
 
       ctx.clearRect(0, 0, bw, bh)

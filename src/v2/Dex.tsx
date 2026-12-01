@@ -42,7 +42,7 @@ export function Dex({ found, angle, wide, onClose }: Props) {
           <div className="dex-detail">
             <div className="dex-stage">
               <div style={{ position: "relative", width: big, height: big, maxWidth: "100%", opacity: ok ? 1 : 0.35, filter: ok ? undefined : "grayscale(1)" }}>
-                <Orb key={p.id} planet={p.id} form={1} level={0.7} swirl={0} width={big} height={big} cx={big / 2} cy={big / 2} unit={big * 0.42} interactive />
+                <Orb key={p.id} planet={p.id} form={1} level={0.7} swirl={0} width={big} height={big} cx={big / 2} cy={big / 2} unit={big * 0.42} interactive swing />
               </div>
             </div>
             <div className="dex-hint">드래그해서 돌려 보세요</div>
@@ -84,7 +84,7 @@ export function Dex({ found, angle, wide, onClose }: Props) {
                   </div>
                   <div className="dex-thumb">
                     <div style={{ position: "relative", width: thumb, height: thumb }}>
-                      <Orb planet={q.id} form={1} level={0.5} swirl={0} width={thumb} height={thumb} cx={thumb / 2} cy={thumb / 2} unit={thumb * 0.42} sample={0.4} />
+                      <Orb planet={q.id} form={1} level={0.5} swirl={0} width={thumb} height={thumb} cx={thumb / 2} cy={thumb / 2} unit={thumb * 0.42} sample={0.4} swing />
                     </div>
                   </div>
                   <div className="dex-name">{q.name}</div>
