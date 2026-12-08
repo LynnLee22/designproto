@@ -32,3 +32,15 @@ export function Stencil({ text, height = 72, color = "currentColor", gap = 10 }:
 export function Hatch({ w, h = 10, color = "var(--ink)", opacity = 0.9, line = 2.4, pitch = 6.5 }: { w: number | string; h?: number; color?: string; opacity?: number; line?: number; pitch?: number }) {
   return <div aria-hidden="true" style={{ width: w, height: h, opacity, background: `repeating-linear-gradient(45deg, ${color} 0 ${line}px, transparent ${line}px ${pitch}px)` }} />
 }
+
+// 줄무늬 블록 + 번호를 한 묶음으로. 오른쪽 정렬, 줄무늬 폭은 번호 폭과 같다
+export function NumBlock({ text, height, hatch = 0.2, gap = 10, color = "currentColor" }: { text: string; height: number; hatch?: number; gap?: number; color?: string }) {
+  const n = text.length
+  const w = (height * (n * W + (n - 1) * gap)) / H
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: Math.round(height * 0.16), color }}>
+      <Hatch w={w} h={Math.round(height * hatch)} />
+      <Stencil text={text} height={height} gap={gap} />
+    </div>
+  )
+}

@@ -8,7 +8,7 @@ import { ArcDial } from "./ArcDial"
 import { Telemetry } from "./Telemetry"
 import { Dex } from "./Dex"
 import { Deg, Meter } from "./ui"
-import { Hatch, Stencil } from "./Stencil"
+import { Hatch, NumBlock } from "./Stencil"
 import { DexIcon, ParticleIcon, ZeroIcon } from "../components/Header"
 import { connectSensor, disconnectSensor, type Reading, type Status } from "../lib/device"
 import { PLANETS, TODAY_TARGET_ID, getPlanet, nearestPlanet, type PlanetKind } from "../planets"
@@ -27,15 +27,21 @@ function Mid({ x, y, children, className }: { x: number; y: number; children: Re
   return <div className={className} style={{ position: "absolute", left: x, top: y, transform: "translate(-50%, -50%)", whiteSpace: "nowrap" }}>{children}</div>
 }
 
-// 배경: 다이얼 아래 행성. 빛 번짐 없이 가장자리 선 하나와 점선 궤도 두 줄만 (인쇄물 도판처럼)
+// 배경: v2 의 행성 지평선 빛 위에 점선 궤도 두 줄 (레트로 도판 느낌)
 function Sky({ cx, cy, r }: { cx: number; cy: number; r: number }) {
-  const R1 = r * 1.18, R2 = r * 1.42
   return (
-    <svg className="sky" aria-hidden="true" width="100%" height="100%">
-      <circle cx={cx} cy={cy} r={R2} fill="none" stroke="var(--ink)" strokeOpacity={0.07} strokeDasharray="2 7" />
-      <circle cx={cx} cy={cy} r={R1} fill="none" stroke="var(--ink)" strokeOpacity={0.1} strokeDasharray="1 4" />
-      <circle cx={cx} cy={cy} r={r} fill="#0a0908" stroke="var(--ink)" strokeOpacity={0.28} />
-    </svg>
+    <div className="sky" aria-hidden="true">
+      <div className="horizon" style={{ left: cx - r * 1.5, top: cy - r * 1.5, width: r * 3, height: r * 3, background: "radial-gradient(closest-side, rgb(247 126 13 / 0.13), rgb(153 165 125 / 0.04) 60%, transparent)" }} />
+      <svg width="100%" height="100%" style={{ position: "absolute", inset: 0 }}>
+        <circle cx={cx} cy={cy} r={r * 1.42} fill="none" stroke="var(--ink)" strokeOpacity={0.07} strokeDasharray="2 7" />
+        <circle cx={cx} cy={cy} r={r * 1.18} fill="none" stroke="var(--ink)" strokeOpacity={0.1} strokeDasharray="1 4" />
+      </svg>
+      <div className="horizon" style={{
+        left: cx - r, top: cy - r, width: r * 2, height: r * 2,
+        background: "radial-gradient(120% 60% at 50% 0%, #1d1510 0%, #100d0b 35%, #0b0908 70%)",
+        boxShadow: `0 -1px 0 rgb(242 239 232 / 0.22), 0 ${-r * 0.05}px ${r * 0.14}px ${-r * 0.02}px rgb(235 70 4 / 0.2)`,
+      }} />
+    </div>
   )
 }
 
@@ -170,7 +176,7 @@ export default function App() {
   ]
 
   const sensorLabel = status === "connected" ? "연결 해제" : status === "connecting" ? "연결 중" : status === "error" ? "다시 연결" : "센서 연결"
-  const sensorClass = status === "connected" ? "btn btn-primary" : `btn btn-key${status === "connecting" ? " is-connecting" : ""}${status === "error" ? " is-error" : ""}`
+  const sensorClass = status === "connected" ? "btn btn-primary" : `btn btn-glass${status === "connecting" ? " is-connecting" : ""}${status === "error" ? " is-error" : ""}`
 
   // ---------- 웹 무대 1440 × 1080 ----------
   const web = (
@@ -179,14 +185,13 @@ export default function App() {
 
       <At x={80} y={42} className="t-wide" style={{ fontSize: 22, letterSpacing: "0.08em" }}>{PRODUCT.name}</At>
       <At x={908} y={40} w={192} h={48}><button className={sensorClass} onClick={onSensor}><ParticleIcon size={18} /><span>{sensorLabel}</span></button></At>
-      <At x={1110} y={40} w={192} h={48}><button className="btn btn-key" onClick={onZero} disabled={atZero}><ZeroIcon size={18} /><span>0° 맞추기</span></button></At>
-      <At x={1312} y={40} w={48} h={48}><button className="btn btn-key btn-sq" onClick={() => setDexOpen(true)} aria-label="도감"><DexIcon size={16} /></button></At>
+      <At x={1110} y={40} w={192} h={48}><button className="btn btn-glass" onClick={onZero} disabled={atZero}><ZeroIcon size={18} /><span>0° 맞추기</span></button></At>
+      <At x={1312} y={40} w={48} h={48}><button className="btn btn-round" onClick={() => setDexOpen(true)} aria-label="도감"><DexIcon size={16} /></button></At>
 
-      <At x={80} y={128} w={1032} h={613} className="plate">
+      <At x={80} y={128} w={1032} h={613} className="glass">
         <Orb planet={nearest.id} form={form} level={level} swirl={swirl} width={1032} height={613} cx={614} cy={293} unit={337.5} copies={2} />
         <At x={48} y={32} className={`status${isStar ? " is-lock" : ""}`}>{isStar ? "LOCKED" : "SCANNING"}</At>
-        <At x={880} y={32} w={116}><Hatch w="100%" /></At>
-        <At x={880} y={52} style={{ color: isStar ? "var(--ink)" : "var(--ink-3)" }}><Stencil text={pad2(nearest.index)} height={58} /></At>
+        <At x={0} y={32} w={996} style={{ display: "flex", justifyContent: "flex-end" }}><NumBlock text={pad2(nearest.index)} height={58} color={isStar ? "var(--ink)" : "var(--ink-3)"} /></At>
         <At x={0} y={124} w={996} className="tag" style={{ textAlign: "right" }}>OBJECT / {pad2(PLANETS.length)}</At>
         <At x={0} y={142} w={996} className="tag" style={{ textAlign: "right", color: "var(--signal)" }}>TARGET <Deg v={target.angle} /></At>
         <At x={36} y={580} w={960} h={1} style={{ background: "var(--line)" }} />
@@ -216,12 +221,11 @@ export default function App() {
 
       <ArcDial angle={smooth} x={-237} y={768} width={1428} />
       <Center cx={596} y={910} className="dial-number"><span style={{ fontSize: 100 }}>{smooth.toFixed(1)}</span></Center>
-      <Center cx={596} y={1032} className="tilt-label"><span style={{ fontSize: 11 }}><span className="deg">°</span> TILT</span></Center>
       <Mid x={126} y={967} className="tag moss">-45<span className="deg">°</span></Mid>
       <Center cx={596} y={752} className="tag moss">0<span className="deg">°</span></Center>
       <Mid x={1066} y={967} className="tag moss">+45<span className="deg">°</span></Mid>
 
-      <At x={1132} y={128} w={228} h={920} className="plate">
+      <At x={1132} y={128} w={228} h={920} className="glass">
         <At x={20} y={20} className="tag moss" style={{ fontSize: 8 }}>TELEMETRY</At>
         <At x={0} y={20} w={208} className="tag moss" style={{ fontSize: 7, textAlign: "right" }}>NOW</At>
         <At x={20} y={40} w={188}><Hatch w="100%" h={6} opacity={0.35} /></At>
@@ -240,19 +244,18 @@ export default function App() {
       <At x={16} y={62} className="t-wide" style={{ fontSize: 14, letterSpacing: "0.08em" }}>{PRODUCT.name}</At>
       <At x={16} y={100} h={34} style={{ display: "flex", gap: 8 }}>
         <button className={`${sensorClass} btn-sm`} onClick={onSensor}><ParticleIcon size={12} /><span>{sensorLabel}</span></button>
-        <button className="btn btn-key btn-sm" style={{ width: 70 }} onClick={onZero} disabled={atZero}><ZeroIcon size={12} /><span>0°</span></button>
+        <button className="btn btn-glass btn-sm" style={{ width: 70 }} onClick={onZero} disabled={atZero}><ZeroIcon size={12} /><span>0°</span></button>
       </At>
-      <At x={340} y={100} w={34} h={34}><button className="btn btn-key btn-sq" onClick={() => setDexOpen(true)} aria-label="도감"><DexIcon size={11} /></button></At>
+      <At x={340} y={100} w={34} h={34}><button className="btn btn-round" onClick={() => setDexOpen(true)} aria-label="도감"><DexIcon size={11} /></button></At>
       <At x={16} y={156} className="tag" style={{ fontSize: 8 }}>TODAY</At>
       <At x={16} y={170} className="planet-name" style={{ fontSize: 13 }}>{target.name}</At>
       <At x={0} y={166} w={374} className="t-wide" style={{ fontSize: 15, color: "var(--signal)", textAlign: "right" }}><Deg v={target.angle} /></At>
 
-      <At x={16} y={206} w={358} h={340} className="plate sm" onClick={() => isStar && setInfoOpen((o) => !o)}>
+      <At x={16} y={206} w={358} h={340} className="glass sm" onClick={() => isStar && setInfoOpen((o) => !o)}>
         {!infoOpen && <Orb planet={nearest.id} form={form} level={level} swirl={swirl} width={358} height={340} cx={179} cy={150} unit={200} />}
         {!infoOpen && <>
           <At x={18} y={18} className={`status${isStar ? " is-lock" : ""}`} style={{ fontSize: 7 }}>{isStar ? "LOCKED" : "SCANNING"}</At>
-          <At x={292} y={16} w={48}><Hatch w="100%" h={6} /></At>
-          <At x={292} y={28} style={{ color: isStar ? "var(--ink)" : "var(--ink-3)" }}><Stencil text={pad2(nearest.index)} height={24} gap={5} /></At>
+          <At x={0} y={16} w={340} style={{ display: "flex", justifyContent: "flex-end" }}><NumBlock text={pad2(nearest.index)} height={24} hatch={0.25} color={isStar ? "var(--ink)" : "var(--ink-3)"} /></At>
         </>}
         {infoOpen && <At x={18} y={16} className="tag" style={{ fontSize: 8 }}>{pad2(nearest.index)} / {pad2(PLANETS.length)}</At>}
         {infoOpen ? (
@@ -280,14 +283,13 @@ export default function App() {
         )}
       </At>
 
-      <At x={16} y={558} w={358} h={149} className="plate sm">
+      <At x={16} y={558} w={358} h={149} className="glass sm">
         <At x={16} y={12} className="tag moss" style={{ fontSize: 7 }}>TELEMETRY</At>
         <At x={16} y={28} w={326} h={109}><Telemetry values={values} found={isStar} level={level} width={326} height={109} /></At>
       </At>
 
       <ArcDial angle={smooth} x={-175} y={703} width={634} />
       <Center cx={195} y={766} className="dial-number"><span style={{ fontSize: 50 }}>{smooth.toFixed(1)}</span></Center>
-      <Center cx={195} y={826} className="tilt-label"><span style={{ fontSize: 7 }}><span className="deg">°</span> TILT</span></Center>
     </>
   )
 

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react"
 import { Orb } from "./Orb"
 import { Deg, Meter } from "./ui"
-import { Hatch, Stencil } from "./Stencil"
+import { NumBlock } from "./Stencil"
 import { PLANETS, getPlanet, type PlanetKind } from "../planets"
 
 const pad2 = (n: number) => String(n).padStart(2, "0")
@@ -27,10 +27,10 @@ export function Dex({ found, angle, wide, onClose }: Props) {
 
   return (
     <div className={`dex${leaving ? " is-leaving" : ""}`} role="dialog" aria-label="도감" onClick={back}>
-      <div key={p ? "detail" : "grid"} className="plate dex-panel" style={p ? { width: "min(640px, 100%)" } : undefined} onClick={(e) => e.stopPropagation()}>
+      <div key={p ? "detail" : "grid"} className="glass dex-panel" style={p ? { width: "min(640px, 100%)" } : undefined} onClick={(e) => e.stopPropagation()}>
         <div className="dex-top">
           {p ? (
-            <button className="btn btn-key back" onClick={() => setOpen(null)}><span>← 도감</span></button>
+            <button className="btn btn-glass back" onClick={() => setOpen(null)}><span>← 도감</span></button>
           ) : (
             <span className="tag moss" style={{ fontSize: 11 }}>COLLECTION</span>
           )}
@@ -48,7 +48,7 @@ export function Dex({ found, angle, wide, onClose }: Props) {
             </div>
             <div className="dex-hint">드래그해서 돌려 보세요</div>
             <div style={{ display: "flex", alignItems: "flex-end", gap: 14, marginTop: 18 }}>
-              <div><Hatch w={wide ? 70 : 52} h={10} /><div style={{ marginTop: 6 }}><Stencil text={pad2(p.index)} height={wide ? 38 : 28} /></div></div>
+              <NumBlock text={pad2(p.index)} height={wide ? 38 : 28} hatch={0.26} color="var(--ink)" />
               <div className="planet-name" style={{ fontSize: wide ? 26 : 20 }}>{p.name}</div>
             </div>
             <div className="planet-note" style={{ marginTop: 8 }}>{ok ? p.note : "아직 찾지 못한 천체"}</div>
@@ -83,11 +83,8 @@ export function Dex({ found, angle, wide, onClose }: Props) {
               return (
                 <button key={q.id} className="dex-card found" style={delay} onClick={() => setOpen(q.id)}>
                   <div className="dex-head">
-                    <div>
-                      <Hatch w={wide ? 62 : 44} h={wide ? 12 : 9} />
-                      <div style={{ marginTop: 6, color: "var(--ink)" }}><Stencil text={pad2(q.index)} height={wide ? 34 : 24} /></div>
-                    </div>
                     <span className="dex-angle"><Deg v={q.angle} sign /></span>
+                    <NumBlock text={pad2(q.index)} height={wide ? 34 : 24} hatch={0.3} color="var(--ink)" />
                   </div>
                   <div className="dex-thumb">
                     <div style={{ position: "relative", width: thumb, height: thumb }}>
