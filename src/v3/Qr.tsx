@@ -6,9 +6,8 @@ const D = "M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h
 export function Qr({ size }: { size: number }) {
   const pad = 2
   return (
-    <svg width={size} height={size} viewBox={`${-pad} ${-pad} ${N + pad * 2} ${N + pad * 2}`} role="img" aria-label="모바일에서 열기 QR" style={{ display: "block", borderRadius: 6 }} shapeRendering="crispEdges">
-      <rect x={-pad} y={-pad} width={N + pad * 2} height={N + pad * 2} fill="var(--ink)" />
-      <path d={D} fill="var(--void)" />
+    <svg width={size} height={size} viewBox={`${-pad} ${-pad} ${N + pad * 2} ${N + pad * 2}`} role="img" aria-label="모바일에서 열기 QR" style={{ display: "block" }} shapeRendering="crispEdges">
+      <path d={D} fill="var(--moss)" />
     </svg>
   )
 }
