@@ -51,7 +51,7 @@ button { border: 0; font: inherit; color: inherit; cursor: pointer; background: 
 .tilt-label { font-family: var(--font-wide); letter-spacing: 0.12em; color: var(--moss); }
 .planet-name { font-family: var(--font-wide); letter-spacing: 0.2em; color: var(--ink); }
 .planet-note { font-family: var(--font-wide); font-size: 11px; color: var(--moss); }
-.prompt { font-size: 16px; font-weight: 500; color: var(--signal); }
+.prompt { font-size: 16px; font-weight: 500; color: var(--ink); }
 
 /* 리퀴드 글라스 상자: 거의 투명, 가장자리에 빛이 맺히는 테두리만 */
 .glass {
