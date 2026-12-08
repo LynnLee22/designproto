@@ -126,7 +126,6 @@ export default function App() {
     else setInfoOpen(false)
   }, [isStar, nearest.id])
 
-  const pwm = Math.round(255 * level * level)
   const atTarget = distance <= FOUND_RANGE
   // 목표 각도 ±1° 에 한 번이라도 들어가면 찾은 것으로 본다 (잠깐 스쳐도)
   useEffect(() => { if (atTarget) setTargetDone(true) }, [atTarget])
@@ -217,15 +216,14 @@ export default function App() {
 
       <At x={80} y={128} w={1032} h={613} className="glass">
         <Orb planet={nearest.id} form={form} level={level} swirl={swirl} width={1032} height={613} cx={614} cy={293} unit={337.5} copies={2} />
-        <At x={48} y={32} className={`status${isStar ? " is-lock" : ""}`}>{isStar ? "LOCKED" : "SCANNING"}</At>
+        <At x={48} y={32} style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <span className={`status${isStar ? " is-lock" : ""}`}>{isStar ? "LOCKED" : "SCANNING"}</span>
+          <span className="tag">FOUND {foundSet.size} / {PLANETS.length}</span>
+        </At>
         <div className={`fade${showTarget ? " is-on" : ""}`}>
           <At x={0} y={32} w={996} style={{ display: "flex", justifyContent: "flex-end" }}><NumBlock text={pad2(shown.index)} height={58} color={lit ? "var(--ink)" : "var(--ink-3)"} /></At>
           <At x={0} y={126} w={996} className="tag" style={{ textAlign: "right", color: "var(--signal)" }}><Deg v={shown.angle} sign /></At>
         </div>
-        <At x={36} y={580} w={960} h={1} style={{ background: "var(--line)" }} />
-        <At x={48} y={590} className="tag">SENSOR {connected ? "ONLINE" : "DEMO"}</At>
-        <At x={190} y={590} className="tag">LAMP PWM {pwm}</At>
-        <At x={0} y={590} w={996} className="tag" style={{ textAlign: "right" }}>FOUND {foundSet.size} / {PLANETS.length}</At>
         {data.map((it, i) => {
           const y = [84, 204, 325, 445][i]
           return (
