@@ -221,11 +221,11 @@ export default function App() {
     <>
       <Sky cx={596} cy={1437.6} r={385} />
 
-      <At x={80} y={32}><Qr size={64} /></At>
-      <Center cx={720} y={46} className="t-wide" style={{ fontSize: 26.4, letterSpacing: "0.08em" }}>{PRODUCT.name}</Center>
-      <At x={908} y={40} w={192} h={48}><button className={sensorClass} onClick={onSensor}><ParticleIcon size={18} /><span>{sensorLabel}</span></button></At>
-      <At x={1110} y={40} w={192} h={48}><button className="btn btn-glass" onClick={onZero} disabled={atZero}><ZeroIcon size={18} /><span>0° 맞추기</span></button></At>
-      <At x={1312} y={40} w={48} h={48}><button className="btn btn-round" onClick={() => setDexOpen(true)} aria-label="도감"><DexIcon size={16} /></button></At>
+      <At x={80} y={42} className="t-wide" style={{ fontSize: 26.4, letterSpacing: "0.08em" }}>{PRODUCT.name}</At>
+      <At x={852} y={40} w={192} h={48}><button className={sensorClass} onClick={onSensor}><ParticleIcon size={18} /><span>{sensorLabel}</span></button></At>
+      <At x={1054} y={40} w={192} h={48}><button className="btn btn-glass" onClick={onZero} disabled={atZero}><ZeroIcon size={18} /><span>0° 맞추기</span></button></At>
+      <At x={1256} y={40} w={48} h={48}><button className="btn btn-round" onClick={() => setDexOpen(true)} aria-label="도감"><DexIcon size={16} /></button></At>
+      <At x={1312} y={40}><Qr size={48} /></At>
 
       <At x={80} y={128} w={1032} h={613} className="glass">
         <Orb planet={nearest.id} form={form} level={level} swirl={swirl} width={1032} height={613} cx={614} cy={293} unit={337.5} copies={2} />
