@@ -222,10 +222,9 @@ export default function App() {
       <Sky cx={596} cy={1437.6} r={385} />
 
       <At x={80} y={42} className="t-wide" style={{ fontSize: 26.4, letterSpacing: "0.08em" }}>{PRODUCT.name}</At>
-      <At x={852} y={40} w={192} h={48}><button className={sensorClass} onClick={onSensor}><ParticleIcon size={18} /><span>{sensorLabel}</span></button></At>
-      <At x={1054} y={40} w={192} h={48}><button className="btn btn-glass" onClick={onZero} disabled={atZero}><ZeroIcon size={18} /><span>0° 맞추기</span></button></At>
-      <At x={1256} y={40} w={48} h={48}><button className="btn btn-round" onClick={() => setDexOpen(true)} aria-label="도감"><DexIcon size={16} /></button></At>
-      <At x={1312} y={40}><Qr size={48} /></At>
+      <At x={908} y={40} w={192} h={48}><button className={sensorClass} onClick={onSensor}><ParticleIcon size={18} /><span>{sensorLabel}</span></button></At>
+      <At x={1110} y={40} w={192} h={48}><button className="btn btn-glass" onClick={onZero} disabled={atZero}><ZeroIcon size={18} /><span>0° 맞추기</span></button></At>
+      <At x={1312} y={40} w={48} h={48}><button className="btn btn-round" onClick={() => setDexOpen(true)} aria-label="도감"><DexIcon size={16} /></button></At>
 
       <At x={80} y={128} w={1032} h={613} className="glass">
         <Orb planet={nearest.id} form={form} level={level} swirl={swirl} width={1032} height={613} cx={614} cy={293} unit={337.5} copies={2} />
@@ -263,8 +262,9 @@ export default function App() {
         <At x={20} y={20} className="tag moss" style={{ fontSize: 8 }}>TELEMETRY</At>
         <At x={0} y={20} w={208} className="tag" style={{ fontSize: 7, textAlign: "right", color: connected ? "var(--signal)" : "var(--moss-dim)" }}>{connected ? "LIVE" : "DEMO"}</At>
         <At x={20} y={40} w={188}><Hatch w="100%" h={6} opacity={0.35} /></At>
-        <At x={20} y={866} w={188}><Hatch w="100%" h={6} opacity={0.35} /></At>
-        <At x={22} y={64} w={184} h={790}><Telemetry values={values} found={isStar} level={level} width={184} height={790} vertical /></At>
+        <At x={20} y={750} w={188}><Hatch w="100%" h={6} opacity={0.35} /></At>
+        <At x={22} y={64} w={184} h={670}><Telemetry values={values} found={isStar} level={level} width={184} height={670} vertical /></At>
+        <At x={50} y={776}><Qr size={128} /></At>
       </At>
     </>
   )
