@@ -180,7 +180,6 @@ export default function App() {
       <Sky cx={596} cy={1437.6} r={385} haze={[{ x: 760, y: 330, s: 520, o: 0.05 }]} />
 
       <At x={80} y={42} className="t-wide" style={{ fontSize: 22, letterSpacing: "0.08em" }}>{PRODUCT.name}</At>
-      <At x={80} y={78} style={{ fontSize: 13, color: "var(--moss)" }}>{PRODUCT.concept}</At>
       <At x={908} y={40} w={192} h={48}><button className={sensorClass} onClick={onSensor}><ParticleIcon size={18} /><span>{sensorLabel}</span></button></At>
       <At x={1110} y={40} w={192} h={48}><button className="btn btn-glass" onClick={onZero} disabled={atZero}><ZeroIcon size={18} /><span>0° 맞추기</span></button></At>
       <At x={1312} y={40} w={48} h={48}><button className="btn btn-round" onClick={() => setDexOpen(true)} aria-label="도감"><DexIcon size={16} /></button></At>
