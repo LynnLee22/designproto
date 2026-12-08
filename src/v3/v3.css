@@ -204,3 +204,6 @@ button { border: 0; font: inherit; color: inherit; cursor: pointer; background: 
 @media (max-width: 767px) { .found-toast { font-size: 9px; padding: 10px 16px; } }
 /* 패널 모서리: 둥글림 없이 각진 사각형 */
 .glass, .glass.sm, .dex-panel, .dex-card { border-radius: 0; }
+/* 도감: 내용이 화면보다 길어도 맨 위 카드까지 스크롤되게 (가운데 정렬은 여백 auto 로) */
+.dex { place-items: start center; touch-action: pan-y; }
+.dex-panel { margin-block: auto; }

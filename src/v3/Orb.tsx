@@ -65,7 +65,7 @@ export function Orb(props: Props) {
       const time = reduce ? 0 : now / 1000
 
       const rect = cv.getBoundingClientRect()
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = Math.min(window.devicePixelRatio || 1, 3) // 휴대폰(3배 화면)에서도 또렷하게
       const bw = Math.max(1, Math.round(rect.width * dpr)), bh = Math.max(1, Math.round(rect.height * dpr))
       if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh }
       const k = bw / L.width
@@ -141,7 +141,7 @@ export function Orb(props: Props) {
         ctx.globalAlpha = 0.3 + 0.7 * lv
         ctx.beginPath()
         const B = buf[bi]
-        if (s >= 2.2) {
+        if (s >= 1.6) {
           const r = s / 2
           for (let q = 0; q < m * 2; q += 2) { ctx.moveTo(B[q] + r, B[q + 1]); ctx.arc(B[q], B[q + 1], r, 0, 6.2832) }
         } else {

@@ -290,7 +290,7 @@ export default function App() {
       </div>
 
       <At x={16} y={206} w={358} h={340} className="glass sm" onClick={() => isStar && setInfoOpen((o) => !o)}>
-        {!infoOpen && <Orb planet={nearest.id} form={form} level={level} swirl={swirl} width={358} height={340} cx={179} cy={150} unit={200} />}
+        {!infoOpen && <Orb planet={nearest.id} form={form} level={level} swirl={swirl} width={358} height={340} cx={179} cy={150} unit={165} />}
         {!infoOpen && <>
           <At x={18} y={18} className={`status${isStar ? " is-lock" : ""}`} style={{ fontSize: 7 }}>{isStar ? "LOCKED" : "SCANNING"}</At>
           <At x={0} y={16} w={340} className={`fade${showTarget ? " is-on" : ""}`} style={{ display: "flex", justifyContent: "flex-end" }}><NumBlock text={pad2(shown.index)} height={24} hatch={0.25} color={lit ? "var(--ink)" : "var(--ink-3)"} /></At>

@@ -1,5 +1,5 @@
 // 도감: 카드 8장, 카드를 누르면 그 천체를 3D 로 크게 보고 드래그로 돌려 볼 수 있다
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState, type TouchEvent } from "react"
 import { Orb } from "./Orb"
 import { Deg, Meter } from "./ui"
 import { NumBlock } from "./Stencil"
@@ -25,9 +25,44 @@ export function Dex({ found, angle, wide, onClose }: Props) {
   })
   const thumb = wide ? 180 : 124
 
+  // 모바일: 왼쪽에서 오른쪽으로 밀면 패널이 손가락을 따라 오다가, 충분히 밀면 오른쪽으로 빠지며 한 단계 뒤로
+  // (상세 → 도감 목록, 목록 → 닫기). 3D 천체를 돌리는 손가락은 제외
+  const [dx, setDx] = useState(0)
+  const [snap, setSnap] = useState(false)
+  const t0 = useRef<{ x: number; y: number; dir: "h" | "v" | null } | null>(null)
+  useEffect(() => { setSnap(false); setDx(0) }, [open])
+  const onTouchStart = (e: TouchEvent) => {
+    if ((e.target as HTMLElement).closest(".dex-stage")) { t0.current = null; return }
+    t0.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, dir: null }
+  }
+  const onTouchMove = (e: TouchEvent) => {
+    const t = t0.current
+    if (!t) return
+    const mx = e.touches[0].clientX - t.x, my = e.touches[0].clientY - t.y
+    if (!t.dir) {
+      if (Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) * 1.3) t.dir = "h"
+      else if (Math.abs(my) > 10) t.dir = "v"
+    }
+    if (t.dir === "h") { setSnap(false); setDx(Math.max(0, mx)) }
+  }
+  const onTouchEnd = () => {
+    const t = t0.current
+    t0.current = null
+    if (!t || t.dir !== "h") return
+    setSnap(true)
+    if (dx > 80) {
+      setDx(window.innerWidth)
+      setTimeout(() => {
+        if (open) { setOpen(null); setSnap(false); setDx(0) } else onClose()
+      }, 220)
+    } else setDx(0)
+  }
+
   return (
-    <div className={`dex${leaving ? " is-leaving" : ""}`} role="dialog" aria-label="도감" onClick={back}>
-      <div key={p ? "detail" : "grid"} className="glass dex-panel" style={p ? { width: "min(640px, 100%)" } : undefined} onClick={(e) => e.stopPropagation()}>
+    <div className={`dex${leaving ? " is-leaving" : ""}`} role="dialog" aria-label="도감" onClick={back} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd}>
+      <div key={p ? "detail" : "grid"} className="glass dex-panel"
+        style={{ ...(p ? { width: "min(640px, 100%)" } : {}), ...(dx || snap ? { transform: `translateX(${dx}px)`, opacity: 1 - Math.min(0.6, dx / 600), transition: snap ? "transform 220ms ease-out, opacity 220ms" : "none", animation: "none" } : {}) }}
+        onClick={(e) => e.stopPropagation()}>
         <div className="dex-top">
           {p ? (
             <button className="btn btn-glass back" onClick={() => setOpen(null)}><span>← 도감</span></button>
