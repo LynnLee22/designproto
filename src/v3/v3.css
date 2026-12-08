@@ -192,3 +192,8 @@ button { border: 0; font: inherit; color: inherit; cursor: pointer; background: 
 .dex-foot { border-top: 1px solid var(--line); padding-top: 10px; margin-top: auto; }
 .dex-name { color: var(--ink); }
 .dex-card.locked { display: grid; background: repeating-linear-gradient(45deg, rgb(244 239 232 / 0.03) 0 2px, transparent 2px 8px), rgb(255 255 255 / 0.008); }
+/* 천천히 나타나고 사라지기 */
+.fade { opacity: 0; transition: opacity 700ms ease; pointer-events: none; }
+.fade.is-on { opacity: 1; }
+.rise { display: inline-block; opacity: 0; transform: translateY(14px); transition: opacity 700ms ease, transform 900ms cubic-bezier(.2,.8,.2,1); }
+.rise.is-on { opacity: 1; transform: none; }

@@ -11,9 +11,11 @@ import { Deg, Meter } from "./ui"
 import { Hatch, NumBlock } from "./Stencil"
 import { DexIcon, ParticleIcon, ZeroIcon } from "../components/Header"
 import { connectSensor, disconnectSensor, type Reading, type Status } from "../lib/device"
-import { PLANETS, TODAY_TARGET_ID, getPlanet, nearestPlanet, type PlanetKind } from "../planets"
+import { PLANETS, getPlanet, nearestPlanet, type PlanetKind } from "../planets"
 import { ANGLE_MAX, ANGLE_MIN, FOUND_RANGE, GATHER_RANGE, HOLD_MS, MAX_POINTS, POLL_MS, PRODUCT, clamp, smoothstep } from "../product"
 
+const V3_TARGET: PlanetKind = "gargantua"
+const PROMPT_DELAY = 2000 // 각도가 멈춘 뒤 안내 문구가 올라오기까지
 const pad2 = (n: number) => String(n).padStart(2, "0")
 const getScreenLevel = (angle: number) => clamp((Math.abs(angle) - 3) / (45 - 3), 0, 1)
 
@@ -68,6 +70,10 @@ export default function App() {
   const [dexOpen, setDexOpen] = useState(false)
   const [foundSet, setFoundSet] = useState<Set<PlanetKind>>(new Set())
   const [targetFound, setTargetFound] = useState(false)
+  // 오늘의 천체를 한 번 찾으면 true 로 남는다. 그 뒤로는 번호와 목표 각도를 없앤다
+  const [targetDone, setTargetDone] = useState(false)
+  const [promptOn, setPromptOn] = useState(false)
+  const promptAnchor = useRef(0)
   const [swirl, setSwirl] = useState(0)
   const holdStart = useRef<number | null>(null)
   const prevAngle = useRef(-12.4)
@@ -96,7 +102,8 @@ export default function App() {
     return () => clearInterval(id)
   }, [angle])
 
-  const target = getPlanet(TODAY_TARGET_ID)
+  // v3 의 오늘의 천체는 06 가르강튀아 (기존 사이트와 v2 는 그대로)
+  const target = getPlanet(V3_TARGET)
   const nearest = nearestPlanet(angle)
   const d = Math.abs(angle - nearest.angle)
   const form = 1 - smoothstep(FOUND_RANGE, GATHER_RANGE, d)
@@ -120,6 +127,19 @@ export default function App() {
   }, [isStar, nearest.id])
 
   const pwm = Math.round(255 * level * level)
+  useEffect(() => { if (targetFound) setTargetDone(true) }, [targetFound])
+  const atTarget = distance <= FOUND_RANGE
+  // 추천 표시: 찾기 전에는 흐리게, 목표 각도에서는 켜지고, 찾은 뒤 목표에서 벗어나면 사라진다
+  const showTarget = !targetDone || atTarget
+
+  // 안내 문구: 천체가 아닌 각도에서 2초 동안 멈춰 있으면 올라오고, 움직이거나 천체를 찾으면 내려간다
+  useEffect(() => {
+    if (isStar) { setPromptOn(false); return }
+    if (Math.abs(angle - promptAnchor.current) > 0.6) { promptAnchor.current = angle; setPromptOn(false) }
+    const id = setTimeout(() => setPromptOn(true), PROMPT_DELAY)
+    return () => clearTimeout(id)
+  }, [Math.round(angle / 0.6), isStar])
+
   const values = useMemo(() => (connected ? readings.map((r) => r.value - offset) : demoHistory), [connected, readings, demoHistory, offset])
 
   // 데모 바 초기화: 연결할 때도, 해제할 때도 가운데(0°)로. 0° 맞추기 값도 지운다
@@ -191,9 +211,11 @@ export default function App() {
       <At x={80} y={128} w={1032} h={613} className="glass">
         <Orb planet={nearest.id} form={form} level={level} swirl={swirl} width={1032} height={613} cx={614} cy={293} unit={337.5} copies={2} />
         <At x={48} y={32} className={`status${isStar ? " is-lock" : ""}`}>{isStar ? "LOCKED" : "SCANNING"}</At>
-        <At x={0} y={32} w={996} style={{ display: "flex", justifyContent: "flex-end" }}><NumBlock text={pad2(nearest.index)} height={58} color={isStar ? "var(--ink)" : "var(--ink-3)"} /></At>
-        <At x={0} y={124} w={996} className="tag" style={{ textAlign: "right" }}>OBJECT / {pad2(PLANETS.length)}</At>
-        <At x={0} y={142} w={996} className="tag" style={{ textAlign: "right", color: "var(--signal)" }}>TARGET <Deg v={target.angle} /></At>
+        <div className={`fade${showTarget ? " is-on" : ""}`}>
+          <At x={0} y={32} w={996} style={{ display: "flex", justifyContent: "flex-end" }}><NumBlock text={pad2(target.index)} height={58} color={atTarget ? "var(--ink)" : "var(--ink-3)"} /></At>
+          <At x={0} y={124} w={996} className="tag" style={{ textAlign: "right" }}>TODAY / {target.name}</At>
+          <At x={0} y={142} w={996} className="tag" style={{ textAlign: "right", color: "var(--signal)" }}>TARGET <Deg v={target.angle} sign /></At>
+        </div>
         <At x={36} y={580} w={960} h={1} style={{ background: "var(--line)" }} />
         <At x={48} y={590} className="tag">SENSOR {connected ? "ONLINE" : "DEMO"}</At>
         <At x={190} y={590} className="tag">LAMP PWM {pwm}</At>
@@ -209,14 +231,13 @@ export default function App() {
             </div>
           )
         })}
-        {isStar ? (
+        {isStar && (
           <>
             <Center cx={614} y={500} className="planet-name" style={{ fontSize: 26 }}>{nearest.name}</Center>
             <Center cx={614} y={543} className="planet-note">{nearest.note}</Center>
           </>
-        ) : (
-          <Center cx={614} y={520} className="prompt">램프를 기울여 천체를 찾아보세요</Center>
         )}
+        <Center cx={614} y={520} className="prompt"><span className={`rise${promptOn ? " is-on" : ""}`}>램프를 기울여 천체를 찾아보세요</span></Center>
       </At>
 
       <ArcDial angle={smooth} x={-237} y={768} width={1428} />
@@ -247,15 +268,17 @@ export default function App() {
         <button className="btn btn-glass btn-sm" style={{ width: 70 }} onClick={onZero} disabled={atZero}><ZeroIcon size={12} /><span>0°</span></button>
       </At>
       <At x={340} y={100} w={34} h={34}><button className="btn btn-round" onClick={() => setDexOpen(true)} aria-label="도감"><DexIcon size={11} /></button></At>
+      <div className={`fade${showTarget ? " is-on" : ""}`}>
       <At x={16} y={156} className="tag" style={{ fontSize: 8 }}>TODAY</At>
       <At x={16} y={170} className="planet-name" style={{ fontSize: 13 }}>{target.name}</At>
       <At x={0} y={166} w={374} className="t-wide" style={{ fontSize: 15, color: "var(--signal)", textAlign: "right" }}><Deg v={target.angle} /></At>
+      </div>
 
       <At x={16} y={206} w={358} h={340} className="glass sm" onClick={() => isStar && setInfoOpen((o) => !o)}>
         {!infoOpen && <Orb planet={nearest.id} form={form} level={level} swirl={swirl} width={358} height={340} cx={179} cy={150} unit={200} />}
         {!infoOpen && <>
           <At x={18} y={18} className={`status${isStar ? " is-lock" : ""}`} style={{ fontSize: 7 }}>{isStar ? "LOCKED" : "SCANNING"}</At>
-          <At x={0} y={16} w={340} style={{ display: "flex", justifyContent: "flex-end" }}><NumBlock text={pad2(nearest.index)} height={24} hatch={0.25} color={isStar ? "var(--ink)" : "var(--ink-3)"} /></At>
+          <At x={0} y={16} w={340} className={`fade${showTarget ? " is-on" : ""}`} style={{ display: "flex", justifyContent: "flex-end" }}><NumBlock text={pad2(target.index)} height={24} hatch={0.25} color={atTarget ? "var(--ink)" : "var(--ink-3)"} /></At>
         </>}
         {infoOpen && <At x={18} y={16} className="tag" style={{ fontSize: 8 }}>{pad2(nearest.index)} / {pad2(PLANETS.length)}</At>}
         {infoOpen ? (
@@ -273,13 +296,16 @@ export default function App() {
               </At>
             ))}
           </>
-        ) : isStar ? (
-          <>
-            <Center cx={179} y={284} className="planet-name" style={{ fontSize: 18 }}>{nearest.name}</Center>
-            <Center cx={179} y={310} className="planet-note" style={{ fontSize: 9 }}>{nearest.note}</Center>
-          </>
         ) : (
-          <Center cx={179} y={296} className="prompt" style={{ fontSize: 14 }}>램프를 기울여 천체를 찾아보세요</Center>
+          <>
+            {isStar && (
+              <>
+                <Center cx={179} y={284} className="planet-name" style={{ fontSize: 18 }}>{nearest.name}</Center>
+                <Center cx={179} y={310} className="planet-note" style={{ fontSize: 9 }}>{nearest.note}</Center>
+              </>
+            )}
+            <Center cx={179} y={296} className="prompt" style={{ fontSize: 14 }}><span className={`rise${promptOn ? " is-on" : ""}`}>램프를 기울여 천체를 찾아보세요</span></Center>
+          </>
         )}
       </At>
 

@@ -39,7 +39,7 @@ export function NumBlock({ text, height, hatch = 0.2, gap = 10, color = "current
   const w = (height * (n * W + (n - 1) * gap)) / H
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: Math.round(height * 0.16), color }}>
-      <Hatch w={w} h={Math.round(height * hatch)} />
+      <Hatch w={w} h={Math.round(height * hatch)} color="currentColor" opacity={1} />
       <Stencil text={text} height={height} gap={gap} />
     </div>
   )
