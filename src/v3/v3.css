@@ -47,7 +47,7 @@ button { border: 0; font: inherit; color: inherit; cursor: pointer; background: 
 .tag.moss { color: var(--moss); }
 .label { font-size: 12px; font-weight: 500; color: var(--moss); }
 .value { font-family: var(--font-wide); font-size: 30px; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
-.dial-number { font-family: var(--font-wide); font-weight: 400; color: var(--ink); line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dial-number { font-family: var(--font-wide); font-weight: 400; color: #e4ded3; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tilt-label { font-family: var(--font-wide); letter-spacing: 0.12em; color: var(--moss); }
 .planet-name { font-family: var(--font-wide); letter-spacing: 0.2em; color: var(--ink); }
 .planet-note { font-family: var(--font-wide); font-size: 11px; color: var(--moss); }
