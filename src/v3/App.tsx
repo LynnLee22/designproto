@@ -248,7 +248,7 @@ export default function App() {
       </At>
 
       <ArcDial angle={smooth} x={-237} y={768} width={1428} />
-      <Center cx={596} y={910} className="dial-number"><span style={{ fontSize: 100 }}>{smooth.toFixed(1)}</span></Center>
+      <Center cx={596} y={910} className="dial-number"><span style={{ fontSize: 84 }}>{smooth.toFixed(1)}</span></Center>
       <Mid x={126} y={967} className="tag moss">-45<span className="deg">°</span></Mid>
       <Center cx={596} y={752} className="tag moss">0<span className="deg">°</span></Center>
       <Mid x={1066} y={967} className="tag moss">+45<span className="deg">°</span></Mid>
@@ -257,6 +257,7 @@ export default function App() {
         <At x={20} y={20} className="tag moss" style={{ fontSize: 8 }}>TELEMETRY</At>
         <At x={0} y={20} w={208} className="tag moss" style={{ fontSize: 7, textAlign: "right" }}>NOW</At>
         <At x={20} y={40} w={188}><Hatch w="100%" h={6} opacity={0.35} /></At>
+        <At x={20} y={866} w={188}><Hatch w="100%" h={6} opacity={0.35} /></At>
         <At x={22} y={64} w={184} h={790}><Telemetry values={values} found={isStar} level={level} width={184} height={790} vertical /></At>
         <At x={20} y={888} className="tag" style={{ fontSize: 7 }}>-60S</At>
         <At x={0} y={888} w={208} className="tag" style={{ fontSize: 7, textAlign: "right" }}>250MS</At>
@@ -322,7 +323,7 @@ export default function App() {
       </At>
 
       <ArcDial angle={smooth} x={-175} y={703} width={634} />
-      <Center cx={195} y={766} className="dial-number"><span style={{ fontSize: 50 }}>{smooth.toFixed(1)}</span></Center>
+      <Center cx={195} y={766} className="dial-number"><span style={{ fontSize: 40 }}>{smooth.toFixed(1)}</span></Center>
     </>
   )
 

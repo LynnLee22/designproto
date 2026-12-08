@@ -77,7 +77,7 @@ export function Dex({ found, angle, wide, onClose }: Props) {
               if (!has)
                 return (
                   <div key={q.id} className="dex-card locked" style={delay} aria-disabled="true">
-                    <span>아직 찾지 못함</span>
+                    <span>Not Found</span>
                   </div>
                 )
               return (
