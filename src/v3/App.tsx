@@ -127,10 +127,17 @@ export default function App() {
   }, [isStar, nearest.id])
 
   const pwm = Math.round(255 * level * level)
-  useEffect(() => { if (targetFound) setTargetDone(true) }, [targetFound])
   const atTarget = distance <= FOUND_RANGE
-  // 추천 표시: 찾기 전에는 흐리게, 목표 각도에서는 켜지고, 찾은 뒤 목표에서 벗어나면 사라진다
-  const showTarget = !targetDone || atTarget
+  // 목표 각도 ±1° 에 한 번이라도 들어가면 찾은 것으로 본다 (잠깐 스쳐도)
+  useEffect(() => { if (atTarget) setTargetDone(true) }, [atTarget])
+  // 오른쪽 위 번호 표시
+  // 찾기 전: 오늘의 천체 06 을 흐리게 추천, 그 각도에 오면 켜진다
+  // 찾은 뒤: 천체 각도에 있을 때만 그 천체 번호와 각도가 켜지고, 천체가 아닌 각도에서는 아예 없다
+  const lastShown = useRef(target)
+  if (targetDone && isStar) lastShown.current = nearest
+  const shown = targetDone ? lastShown.current : target
+  const showTarget = !targetDone || isStar
+  const lit = targetDone || atTarget
 
   // 안내 문구: 천체가 아닌 각도에서 2초 동안 멈춰 있으면 올라오고, 움직이거나 천체를 찾으면 내려간다
   useEffect(() => {
@@ -212,9 +219,9 @@ export default function App() {
         <Orb planet={nearest.id} form={form} level={level} swirl={swirl} width={1032} height={613} cx={614} cy={293} unit={337.5} copies={2} />
         <At x={48} y={32} className={`status${isStar ? " is-lock" : ""}`}>{isStar ? "LOCKED" : "SCANNING"}</At>
         <div className={`fade${showTarget ? " is-on" : ""}`}>
-          <At x={0} y={32} w={996} style={{ display: "flex", justifyContent: "flex-end" }}><NumBlock text={pad2(target.index)} height={58} color={atTarget ? "var(--ink)" : "var(--ink-3)"} /></At>
-          <At x={0} y={124} w={996} className="tag" style={{ textAlign: "right" }}>TODAY / {target.name}</At>
-          <At x={0} y={142} w={996} className="tag" style={{ textAlign: "right", color: "var(--signal)" }}>TARGET <Deg v={target.angle} sign /></At>
+          <At x={0} y={32} w={996} style={{ display: "flex", justifyContent: "flex-end" }}><NumBlock text={pad2(shown.index)} height={58} color={lit ? "var(--ink)" : "var(--ink-3)"} /></At>
+          <At x={0} y={124} w={996} className="tag" style={{ textAlign: "right" }}>{targetDone ? "OBJECT" : "TODAY"} / {shown.name}</At>
+          <At x={0} y={142} w={996} className="tag" style={{ textAlign: "right", color: "var(--signal)" }}>{targetDone ? "" : "TARGET "}<Deg v={shown.angle} sign /></At>
         </div>
         <At x={36} y={580} w={960} h={1} style={{ background: "var(--line)" }} />
         <At x={48} y={590} className="tag">SENSOR {connected ? "ONLINE" : "DEMO"}</At>
@@ -268,7 +275,7 @@ export default function App() {
         <button className="btn btn-glass btn-sm" style={{ width: 70 }} onClick={onZero} disabled={atZero}><ZeroIcon size={12} /><span>0°</span></button>
       </At>
       <At x={340} y={100} w={34} h={34}><button className="btn btn-round" onClick={() => setDexOpen(true)} aria-label="도감"><DexIcon size={11} /></button></At>
-      <div className={`fade${showTarget ? " is-on" : ""}`}>
+      <div className={`fade${!targetDone ? " is-on" : ""}`}>
       <At x={16} y={156} className="tag" style={{ fontSize: 8 }}>TODAY</At>
       <At x={16} y={170} className="planet-name" style={{ fontSize: 13 }}>{target.name}</At>
       <At x={0} y={166} w={374} className="t-wide" style={{ fontSize: 15, color: "var(--signal)", textAlign: "right" }}><Deg v={target.angle} /></At>
@@ -278,7 +285,7 @@ export default function App() {
         {!infoOpen && <Orb planet={nearest.id} form={form} level={level} swirl={swirl} width={358} height={340} cx={179} cy={150} unit={200} />}
         {!infoOpen && <>
           <At x={18} y={18} className={`status${isStar ? " is-lock" : ""}`} style={{ fontSize: 7 }}>{isStar ? "LOCKED" : "SCANNING"}</At>
-          <At x={0} y={16} w={340} className={`fade${showTarget ? " is-on" : ""}`} style={{ display: "flex", justifyContent: "flex-end" }}><NumBlock text={pad2(target.index)} height={24} hatch={0.25} color={atTarget ? "var(--ink)" : "var(--ink-3)"} /></At>
+          <At x={0} y={16} w={340} className={`fade${showTarget ? " is-on" : ""}`} style={{ display: "flex", justifyContent: "flex-end" }}><NumBlock text={pad2(shown.index)} height={24} hatch={0.25} color={lit ? "var(--ink)" : "var(--ink-3)"} /></At>
         </>}
         {infoOpen && <At x={18} y={16} className="tag" style={{ fontSize: 8 }}>{pad2(nearest.index)} / {pad2(PLANETS.length)}</At>}
         {infoOpen ? (
