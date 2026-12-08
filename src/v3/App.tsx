@@ -258,18 +258,16 @@ export default function App() {
       <Center cx={596} y={752} className="tag moss">0<span className="deg">°</span></Center>
       <Mid x={1066} y={967} className="tag moss">+45<span className="deg">°</span></Mid>
 
-      <At x={1132} y={128} w={228} h={680} className="glass">
+      <At x={1132} y={128} w={228} h={228} className="glass">
+        <At x={22} y={22}><Qr size={184} /></At>
+      </At>
+
+      <At x={1132} y={376} w={228} h={672} className="glass">
         <At x={20} y={20} className="tag moss" style={{ fontSize: 8 }}>TELEMETRY</At>
         <At x={0} y={20} w={208} className="tag" style={{ fontSize: 7, textAlign: "right", color: connected ? "var(--signal)" : "var(--moss-dim)" }}>{connected ? "LIVE" : "DEMO"}</At>
         <At x={20} y={40} w={188}><Hatch w="100%" h={6} opacity={0.35} /></At>
-        <At x={22} y={64} w={184} h={576}><Telemetry values={values} found={isStar} level={level} width={184} height={576} vertical /></At>
-        <At x={20} y={654} w={188}><Hatch w="100%" h={6} opacity={0.35} /></At>
-      </At>
-
-      <At x={1132} y={828} w={228} h={220} className="glass">
-        <At x={20} y={20} className="tag moss" style={{ fontSize: 8 }}>MOBILE</At>
-        <At x={20} y={40} w={188}><Hatch w="100%" h={6} opacity={0.35} /></At>
-        <At x={46} y={64}><Qr size={136} /></At>
+        <At x={22} y={64} w={184} h={568}><Telemetry values={values} found={isStar} level={level} width={184} height={568} vertical /></At>
+        <At x={20} y={646} w={188}><Hatch w="100%" h={6} opacity={0.35} /></At>
       </At>
     </>
   )
