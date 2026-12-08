@@ -202,3 +202,5 @@ button { border: 0; font: inherit; color: inherit; cursor: pointer; background: 
 .dial-number .thin.sm { -webkit-text-stroke: 0.5px var(--void); }
 .dex-note { font-family: var(--font-wide); font-size: 9px; color: var(--moss-dim); margin-top: 6px; }
 @media (max-width: 767px) { .found-toast { font-size: 9px; padding: 10px 16px; } }
+/* 패널 모서리: 둥글림 없이 각진 사각형 */
+.glass, .glass.sm, .dex-panel, .dex-card { border-radius: 0; }
