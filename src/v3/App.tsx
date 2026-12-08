@@ -210,7 +210,7 @@ export default function App() {
     <>
       <Sky cx={596} cy={1437.6} r={385} />
 
-      <At x={80} y={42} className="t-wide" style={{ fontSize: 22, letterSpacing: "0.08em" }}>{PRODUCT.name}</At>
+      <At x={80} y={42} className="t-wide" style={{ fontSize: 26.4, letterSpacing: "0.08em" }}>{PRODUCT.name}</At>
       <At x={908} y={40} w={192} h={48}><button className={sensorClass} onClick={onSensor}><ParticleIcon size={18} /><span>{sensorLabel}</span></button></At>
       <At x={1110} y={40} w={192} h={48}><button className="btn btn-glass" onClick={onZero} disabled={atZero}><ZeroIcon size={18} /><span>0° 맞추기</span></button></At>
       <At x={1312} y={40} w={48} h={48}><button className="btn btn-round" onClick={() => setDexOpen(true)} aria-label="도감"><DexIcon size={16} /></button></At>
@@ -220,8 +220,7 @@ export default function App() {
         <At x={48} y={32} className={`status${isStar ? " is-lock" : ""}`}>{isStar ? "LOCKED" : "SCANNING"}</At>
         <div className={`fade${showTarget ? " is-on" : ""}`}>
           <At x={0} y={32} w={996} style={{ display: "flex", justifyContent: "flex-end" }}><NumBlock text={pad2(shown.index)} height={58} color={lit ? "var(--ink)" : "var(--ink-3)"} /></At>
-          <At x={0} y={124} w={996} className="tag" style={{ textAlign: "right" }}>{targetDone ? "OBJECT" : "TODAY"} / {shown.name}</At>
-          <At x={0} y={142} w={996} className="tag" style={{ textAlign: "right", color: "var(--signal)" }}>{targetDone ? "" : "TARGET "}<Deg v={shown.angle} sign /></At>
+          <At x={0} y={126} w={996} className="tag" style={{ textAlign: "right", color: "var(--signal)" }}><Deg v={shown.angle} sign /></At>
         </div>
         <At x={36} y={580} w={960} h={1} style={{ background: "var(--line)" }} />
         <At x={48} y={590} className="tag">SENSOR {connected ? "ONLINE" : "DEMO"}</At>
@@ -248,7 +247,7 @@ export default function App() {
       </At>
 
       <ArcDial angle={smooth} x={-237} y={768} width={1428} />
-      <Center cx={596} y={910} className="dial-number"><span style={{ fontSize: 84 }}>{smooth.toFixed(1)}</span></Center>
+      <Center cx={596} y={924} className="dial-number"><span className="thin" style={{ fontSize: 64 }}>{smooth.toFixed(1)}</span></Center>
       <Mid x={126} y={967} className="tag moss">-45<span className="deg">°</span></Mid>
       <Center cx={596} y={752} className="tag moss">0<span className="deg">°</span></Center>
       <Mid x={1066} y={967} className="tag moss">+45<span className="deg">°</span></Mid>
@@ -270,7 +269,7 @@ export default function App() {
     <>
       <Sky cx={194.8} cy={1000.3} r={166} />
 
-      <At x={16} y={62} className="t-wide" style={{ fontSize: 14, letterSpacing: "0.08em" }}>{PRODUCT.name}</At>
+      <At x={16} y={62} className="t-wide" style={{ fontSize: 16.8, letterSpacing: "0.08em" }}>{PRODUCT.name}</At>
       <At x={16} y={100} h={34} style={{ display: "flex", gap: 8 }}>
         <button className={`${sensorClass} btn-sm`} onClick={onSensor}><ParticleIcon size={12} /><span>{sensorLabel}</span></button>
         <button className="btn btn-glass btn-sm" style={{ width: 70 }} onClick={onZero} disabled={atZero}><ZeroIcon size={12} /><span>0°</span></button>
@@ -323,7 +322,7 @@ export default function App() {
       </At>
 
       <ArcDial angle={smooth} x={-175} y={703} width={634} />
-      <Center cx={195} y={766} className="dial-number"><span style={{ fontSize: 40 }}>{smooth.toFixed(1)}</span></Center>
+      <Center cx={195} y={772} className="dial-number"><span className="thin sm" style={{ fontSize: 30 }}>{smooth.toFixed(1)}</span></Center>
     </>
   )
 
