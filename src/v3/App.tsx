@@ -15,6 +15,7 @@ import { PLANETS, getPlanet, nearestPlanet, type PlanetKind } from "../planets"
 import { ANGLE_MAX, ANGLE_MIN, FOUND_RANGE, GATHER_RANGE, HOLD_MS, MAX_POINTS, POLL_MS, PRODUCT, clamp, smoothstep } from "../product"
 
 const V3_TARGET: PlanetKind = "gargantua"
+const SETTLE_MS = 350 // 천체 각도에 이만큼 머물러야 찾은 것으로
 const PROMPT_DELAY = 2000 // 각도가 멈춘 뒤 안내 문구가 올라오기까지
 const pad2 = (n: number) => String(n).padStart(2, "0")
 const getScreenLevel = (angle: number) => clamp((Math.abs(angle) - 3) / (45 - 3), 0, 1)
@@ -107,7 +108,17 @@ export default function App() {
   const nearest = nearestPlanet(angle)
   const d = Math.abs(angle - nearest.angle)
   const form = 1 - smoothstep(FOUND_RANGE, GATHER_RANGE, d)
-  const isStar = d <= FOUND_RANGE
+  const inRange = d <= FOUND_RANGE
+  // 빠르게 휙 지나갈 때는 천체 이름이나 번호가 깜빡이지 않게: ±1° 안에 0.35초 이상 머물러야 "찾음"
+  // 그 전에는 입자만 모였다 흩어지며 흔들린다
+  const [isStar, setIsStar] = useState(false)
+  useEffect(() => {
+    if (!inRange) { setIsStar(false); return }
+    const id = setTimeout(() => setIsStar(true), SETTLE_MS)
+    return () => clearTimeout(id)
+  }, [inRange, nearest.id])
+  const starName = useRef(nearest.name)
+  if (isStar) starName.current = nearest.name
   const level = getScreenLevel(angle)
   const distance = Math.abs(target.angle - angle)
 
@@ -126,7 +137,7 @@ export default function App() {
     else setInfoOpen(false)
   }, [isStar, nearest.id])
 
-  const atTarget = distance <= FOUND_RANGE
+  const atTarget = isStar && nearest.id === target.id
   // 목표 각도 ±1° 에 한 번이라도 들어가면 찾은 것으로 본다 (잠깐 스쳐도)
   useEffect(() => { if (atTarget) setTargetDone(true) }, [atTarget])
   // 오른쪽 위 번호 표시
@@ -235,11 +246,7 @@ export default function App() {
             </div>
           )
         })}
-        {isStar && (
-          <>
-            <Center cx={614} y={505} className="planet-name" style={{ fontSize: 34 }}>{nearest.name}</Center>
-          </>
-        )}
+        <Center cx={614} y={505} className="planet-name" style={{ fontSize: 34 }}><span className={`rise${isStar ? " is-on" : ""}`}>{starName.current}</span></Center>
         <At x={48} y={584} w={948}><Hatch w="100%" h={6} opacity={0.35} /></At>
         <Center cx={614} y={520} className="prompt"><span className={`rise${promptOn ? " is-on" : ""}`}>램프를 기울여 천체를 찾아보세요</span></Center>
       </At>
@@ -301,11 +308,7 @@ export default function App() {
           </>
         ) : (
           <>
-            {isStar && (
-              <>
-                <Center cx={179} y={288} className="planet-name" style={{ fontSize: 22 }}>{nearest.name}</Center>
-              </>
-            )}
+            <Center cx={179} y={288} className="planet-name" style={{ fontSize: 22 }}><span className={`rise${isStar ? " is-on" : ""}`}>{starName.current}</span></Center>
             <At x={18} y={328} w={322}><Hatch w="100%" h={4} opacity={0.35} /></At>
             <Center cx={179} y={296} className="prompt" style={{ fontSize: 14 }}><span className={`rise${promptOn ? " is-on" : ""}`}>램프를 기울여 천체를 찾아보세요</span></Center>
           </>
