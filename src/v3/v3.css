@@ -195,8 +195,8 @@ button { border: 0; font: inherit; color: inherit; cursor: pointer; background: 
 /* 천천히 나타나고 사라지기 */
 .fade { opacity: 0; transition: opacity 700ms ease; pointer-events: none; }
 .fade.is-on { opacity: 1; }
-.rise { display: inline-block; opacity: 0; transform: translateY(14px); transition: opacity 700ms ease, transform 900ms cubic-bezier(.2,.8,.2,1); }
-.rise.is-on { opacity: 1; transform: none; }
+.rise { display: inline-block; opacity: 0; transition: opacity 900ms ease; }
+.rise.is-on { opacity: 1; }
 /* 다이얼 숫자: Michroma 는 굵기가 하나뿐이라, 바탕색 외곽선을 덮어 획을 얇게 깎는다 */
 .dial-number .thin { -webkit-text-stroke: 1.2px var(--void); paint-order: fill stroke; }
 .dial-number .thin.sm { -webkit-text-stroke: 0.5px var(--void); }

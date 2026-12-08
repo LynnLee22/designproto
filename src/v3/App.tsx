@@ -241,6 +241,7 @@ export default function App() {
             <Center cx={614} y={543} className="planet-note">{nearest.note}</Center>
           </>
         )}
+        <At x={48} y={584} w={948}><Hatch w="100%" h={6} opacity={0.35} /></At>
         <Center cx={614} y={520} className="prompt"><span className={`rise${promptOn ? " is-on" : ""}`}>램프를 기울여 천체를 찾아보세요</span></Center>
       </At>
 
@@ -309,6 +310,7 @@ export default function App() {
                 <Center cx={179} y={310} className="planet-note" style={{ fontSize: 9 }}>{nearest.note}</Center>
               </>
             )}
+            <At x={18} y={328} w={322}><Hatch w="100%" h={4} opacity={0.35} /></At>
             <Center cx={179} y={296} className="prompt" style={{ fontSize: 14 }}><span className={`rise${promptOn ? " is-on" : ""}`}>램프를 기울여 천체를 찾아보세요</span></Center>
           </>
         )}
