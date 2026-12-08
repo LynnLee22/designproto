@@ -1,0 +1,159 @@
+/* Tilt MONO v3: 전자잉크 + 레트로 퓨처리즘. 유리 대신 단단한 계기판 판, 빛 번짐 대신 점과 선 */
+@import url("https://fonts.googleapis.com/css2?family=Doto:wght@700&family=Michroma&display=swap");
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css");
+
+:root {
+  --void: #0b0908;
+  --ink: #f4efe8;
+  --ink-2: rgb(244 239 232 / 0.62);
+  --ink-3: rgb(244 239 232 / 0.38);
+  --moss: #99a57d;
+  --moss-dim: #6b735a;
+  --signal: #eb4604;
+  --glow: #f77e0d;
+  --peach: #ffd2a6;
+  --danger: #f97066;
+  --line: rgb(244 239 232 / 0.1);
+  --plate: #11100e;
+
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-wide: "Michroma", sans-serif;
+  --font-dot: "Doto", monospace;
+
+  color-scheme: dark;
+}
+
+html, body, #root { height: 100%; }
+body { margin: 0; background: var(--void); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+* { box-sizing: border-box; }
+button { border: 0; font: inherit; color: inherit; cursor: pointer; background: none; padding: 0; }
+:focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; }
+
+/* 무대 */
+.app { min-height: 100%; display: flex; flex-direction: column; align-items: center; background: var(--void); }
+.stage-wrap { position: relative; overflow: hidden; flex: none; }
+.stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: var(--void) radial-gradient(rgb(244 239 232 / 0.05) 0.8px, transparent 1.2px) 0 0 / 16px 16px; }
+.orb-canvas, .telemetry-canvas { position: absolute; left: 0; top: 0; display: block; }
+.arc-dial { position: absolute; display: block; overflow: visible; }
+
+/* 배경: 선으로만 그린 행성 */
+.sky { position: absolute; inset: 0; pointer-events: none; }
+
+/* 글자 */
+.t-wide { font-family: var(--font-wide); font-weight: 400; white-space: nowrap; }
+.deg { font-family: var(--font-sans); }
+.tag { font-family: var(--font-wide); font-size: 9px; letter-spacing: 0.1em; color: var(--moss-dim); white-space: nowrap; }
+.tag.moss { color: var(--moss); }
+.label { font-size: 12px; font-weight: 500; color: var(--moss); }
+.value { font-family: var(--font-wide); font-size: 30px; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.dial-number { font-family: var(--font-dot); font-weight: 700; color: var(--ink); line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tilt-label { font-family: var(--font-wide); letter-spacing: 0.12em; color: var(--moss); }
+.planet-name { font-family: var(--font-wide); letter-spacing: 0.2em; color: var(--ink); }
+.planet-note { font-family: var(--font-wide); font-size: 11px; color: var(--moss); }
+.prompt { font-size: 16px; font-weight: 500; color: var(--moss); }
+
+/* 계기판 판: 단단한 검은 판, 머리카락 굵기 테두리, 작은 둥근 모서리 */
+.plate { position: absolute; background: var(--plate); border-radius: 14px; box-shadow: inset 0 0 0 1px rgb(244 239 232 / 0.13); overflow: hidden; }
+.plate.sm { border-radius: 12px; }
+
+/* 상태 표시: 찾는 중은 테두리만, 찾으면 주황으로 채워진다 */
+.status { font-family: var(--font-wide); font-size: 9px; letter-spacing: 0.14em; padding: 5px 9px 4px; border-radius: 4px; color: var(--ink-2); box-shadow: inset 0 0 0 1px rgb(244 239 232 / 0.25); white-space: nowrap; }
+.status.is-lock { background: var(--signal); color: #120a05; box-shadow: none; }
+
+/* 버튼: 올리면 살짝 커지고, 누르면 눌리고, 쓸 수 없을 때는 흐려진다 */
+.btn {
+  width: 100%; height: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 10px;
+  font-size: 13.5px; font-weight: 500; letter-spacing: 0.01em;
+  transition: transform 180ms cubic-bezier(.2,.8,.3,1.2), box-shadow 180ms ease-out, opacity 250ms, filter 180ms;
+}
+.btn:hover:not(:disabled) { transform: scale(1.04); }
+.btn:active:not(:disabled) { transform: scale(0.95); filter: brightness(0.85); transition-duration: 80ms; }
+.btn:disabled { opacity: 0.35; cursor: default; }
+.btn-sm { width: auto; height: 34px; padding: 0 14px; gap: 7px; font-size: 10px; }
+
+/* 키 버튼: 납작한 판. 누르면 전자잉크 화면이 바뀌듯 색이 뒤집힌다 */
+.btn-key { background: var(--plate); color: var(--moss); border-radius: 10px; box-shadow: inset 0 0 0 1px rgb(244 239 232 / 0.18); }
+.btn-key svg { color: var(--ink); opacity: 0.75; }
+.btn-key:hover:not(:disabled) { box-shadow: inset 0 0 0 1px rgb(244 239 232 / 0.4); }
+.btn-key:active:not(:disabled) { background: var(--ink); color: var(--void); filter: none; }
+.btn-key:active:not(:disabled) svg { color: var(--void); }
+.btn-key.is-connecting { animation: blink 1s steps(2) infinite; }
+.btn-key.is-error { color: var(--danger); }
+@keyframes blink { 50% { box-shadow: inset 0 0 0 1px var(--signal); } }
+.btn-sq { border-radius: 10px; }
+
+/* 연결됨: 기존 디자인 */
+.btn-primary { background: var(--signal); color: #120a05; border-radius: 10px; }
+.btn-primary:hover { background: var(--glow); }
+
+/* 점 미터 */
+.meter { display: flex; gap: 3px; align-items: center; }
+.meter span { width: 5px; height: 5px; border-radius: 50%; background: rgb(244 239 232 / 0.1); }
+.meter span.on { background: var(--ink); }
+.meter span.head { background: var(--signal); }
+
+/* 데모 슬라이더 */
+.demo { display: flex; align-items: center; gap: 14px; width: min(520px, 90vw); height: 48px; }
+.demo input { flex: 1; accent-color: var(--glow); }
+.demo.is-hidden { visibility: hidden; opacity: 0; }
+.demo { transition: opacity 300ms; }
+
+/* 도감 */
+.dex { position: fixed; inset: 0; background: rgb(8 6 5 / 0.82); display: grid; place-items: center; z-index: 20; padding: 16px; overflow-y: auto; }
+.dex-panel { position: relative; width: min(1040px, 100%); padding: 28px; }
+.dex-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; gap: 12px; }
+.dex-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; gap: 14px; }
+@media (max-width: 767px) { .dex-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } .dex-panel { padding: 18px; } }
+
+/* 도감 카드: 키 카드처럼 세로로 긴 판. 머리에 줄무늬와 번호, 가운데 천체, 아래 이름 */
+.dex-card {
+  position: relative; text-align: left; border-radius: 12px; padding: 14px 14px 16px; overflow: hidden; display: flex; flex-direction: column;
+  background: #151411; box-shadow: inset 0 0 0 1px rgb(244 239 232 / 0.12);
+  transition: transform 200ms cubic-bezier(.2,.8,.3,1.2), box-shadow 200ms;
+}
+.dex-card:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px rgb(244 239 232 / 0.3); }
+.dex-card:active { transform: scale(0.97); }
+.dex-card.locked { min-height: 306px; display: grid; place-items: center; cursor: default; font-size: 12px; color: var(--moss-dim); background: repeating-linear-gradient(-45deg, rgb(244 239 232 / 0.035) 0 2px, transparent 2px 8px), #0f0e0c; box-shadow: inset 0 0 0 1px rgb(244 239 232 / 0.06); }
+.dex-card.locked:hover, .dex-card.locked:active { transform: none; box-shadow: inset 0 0 0 1px rgb(244 239 232 / 0.06); }
+.dex-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.dex-thumb { aspect-ratio: 1; display: grid; place-items: center; margin: 2px 0 8px; }
+.dex-foot { border-top: 1px solid var(--line); padding-top: 10px; margin-top: auto; }
+.dex-name { font-family: var(--font-wide); font-size: 12px; letter-spacing: 0.14em; color: var(--ink); }
+.dex-ko { font-size: 11px; color: var(--moss); margin-top: 5px; }
+.dex-angle { font-family: var(--font-wide); font-size: 10px; color: var(--signal); }
+
+.dex-detail { display: flex; flex-direction: column; align-items: center; }
+.dex-stage { width: 100%; display: grid; place-items: center; }
+.dex-hint { font-size: 11px; color: var(--moss-dim); margin-top: -6px; }
+.dex-stats { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
+.dex-stats .value { font-size: 22px; margin-top: 8px; }
+.dex-desc { font-size: 13px; line-height: 1.7; color: var(--moss); text-align: center; margin-top: 12px; }
+.btn.back { width: auto; } .back { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; font-size: 11px; }
+
+/* 도감 열고 닫기: 배경이 서서히 어두워지고, 패널이 아래에서 떠오르고, 카드가 차례로 나타난다 */
+.dex { animation: dex-fade 280ms ease-out; }
+.dex.is-leaving { animation: dex-fade-out 220ms ease-in forwards; }
+.dex-panel { animation: dex-rise 460ms cubic-bezier(.2,.8,.2,1); }
+.dex.is-leaving .dex-panel { animation: dex-sink 220ms ease-in forwards; }
+.dex-card { animation: card-in 520ms cubic-bezier(.2,.8,.2,1) backwards; }
+.dex-detail { animation: detail-in 420ms cubic-bezier(.2,.8,.2,1) 60ms backwards; }
+@keyframes dex-fade { from { opacity: 0; } }
+@keyframes dex-fade-out { to { opacity: 0; } }
+@keyframes dex-rise { from { opacity: 0; transform: translateY(22px) scale(0.97); } }
+@keyframes dex-sink { to { opacity: 0; transform: translateY(14px) scale(0.98); } }
+@keyframes card-in { from { opacity: 0; transform: translateY(14px); } }
+@keyframes detail-in { from { opacity: 0; transform: scale(0.96); } }
+
+.found-toast {
+  position: fixed; left: 50%; top: 18px; transform: translateX(-50%); padding: 11px 20px; z-index: 30;
+  font-family: var(--font-wide); font-size: 11px; letter-spacing: 0.14em; color: var(--ink);
+  background: var(--signal); color: #120a05; border-radius: 6px;
+  animation: fade 800ms ease-in-out;
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@media (max-width: 767px) { .dex-card.locked { min-height: 230px; } }

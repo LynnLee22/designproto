@@ -20,11 +20,12 @@ export default defineConfig(({ mode }) => {
     build: {
       sourcemap: emitSourcemaps ? 'inline' : false,
       minify: !emitSourcemaps,
-      // 두 페이지: 기존 사이트(/) 와 새 버전(/v2/)
+      // 두 페이지: 기존 사이트(/) 와 새 버전(/v2/, /v3/)
       rollupOptions: {
         input: {
           main: path.resolve(__dirname, 'index.html'),
           v2: path.resolve(__dirname, 'v2/index.html'),
+          v3: path.resolve(__dirname, 'v3/index.html'),
         },
       },
     },

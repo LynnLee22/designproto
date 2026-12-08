@@ -1,0 +1,314 @@
+// Tilt MONO v3 화면 전체 (/designproto/v3/): 전자잉크와 레트로 퓨처리즘
+// 배치와 비율은 기존 사이트, v2 와 같다: 웹 1440 × 1080, 모바일 390 × 844 무대를 화면에 맞춰 통째로 scale
+// 바뀐 것: 유리 대신 단단한 계기판 판, 스텐실 번호와 줄무늬 띠, 점 미터, 선으로만 그린 행성 지평선,
+//          판 아래쪽에 램프 상태(센서, 밝기 PWM, 찾은 개수) 기록 줄
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react"
+import { Orb } from "./Orb"
+import { ArcDial } from "./ArcDial"
+import { Telemetry } from "./Telemetry"
+import { Dex } from "./Dex"
+import { Deg, Meter } from "./ui"
+import { Hatch, Stencil } from "./Stencil"
+import { DexIcon, ParticleIcon, ZeroIcon } from "../components/Header"
+import { connectSensor, disconnectSensor, type Reading, type Status } from "../lib/device"
+import { PLANETS, TODAY_TARGET_ID, getPlanet, nearestPlanet, type PlanetKind } from "../planets"
+import { ANGLE_MAX, ANGLE_MIN, FOUND_RANGE, GATHER_RANGE, HOLD_MS, MAX_POINTS, POLL_MS, PRODUCT, clamp, smoothstep } from "../product"
+
+const pad2 = (n: number) => String(n).padStart(2, "0")
+const getScreenLevel = (angle: number) => clamp((Math.abs(angle) - 3) / (45 - 3), 0, 1)
+
+function At({ x, y, w, h, style, className, children, onClick }: { x: number; y: number; w?: number; h?: number; style?: CSSProperties; className?: string; children?: ReactNode; onClick?: () => void }) {
+  return <div className={className} onClick={onClick} style={{ position: "absolute", left: x, top: y, width: w, height: h, ...style }}>{children}</div>
+}
+function Center({ cx, y, children, className, style }: { cx: number; y: number; children: ReactNode; className?: string; style?: CSSProperties }) {
+  return <div className={className} style={{ position: "absolute", left: cx, top: y, transform: "translateX(-50%)", whiteSpace: "nowrap", ...style }}>{children}</div>
+}
+function Mid({ x, y, children, className }: { x: number; y: number; children: ReactNode; className?: string }) {
+  return <div className={className} style={{ position: "absolute", left: x, top: y, transform: "translate(-50%, -50%)", whiteSpace: "nowrap" }}>{children}</div>
+}
+
+// 배경: 다이얼 아래 행성. 빛 번짐 없이 가장자리 선 하나와 점선 궤도 두 줄만 (인쇄물 도판처럼)
+function Sky({ cx, cy, r }: { cx: number; cy: number; r: number }) {
+  const R1 = r * 1.18, R2 = r * 1.42
+  return (
+    <svg className="sky" aria-hidden="true" width="100%" height="100%">
+      <circle cx={cx} cy={cy} r={R2} fill="none" stroke="var(--ink)" strokeOpacity={0.07} strokeDasharray="2 7" />
+      <circle cx={cx} cy={cy} r={R1} fill="none" stroke="var(--ink)" strokeOpacity={0.1} strokeDasharray="1 4" />
+      <circle cx={cx} cy={cy} r={r} fill="#0a0908" stroke="var(--ink)" strokeOpacity={0.28} />
+    </svg>
+  )
+}
+
+function useViewport() {
+  const [vp, setVp] = useState({ w: window.innerWidth, h: window.innerHeight })
+  useEffect(() => {
+    const on = () => setVp({ w: window.innerWidth, h: window.innerHeight })
+    window.addEventListener("resize", on)
+    return () => window.removeEventListener("resize", on)
+  }, [])
+  return vp
+}
+
+export default function App() {
+  const vp = useViewport()
+  const wide = vp.w >= 768
+  const [status, setStatus] = useState<Status>("disconnected")
+  const [readings, setReadings] = useState<Reading[]>([])
+  const [demoAngle, setDemoAngle] = useState(-12.4)
+  const [demoHistory, setDemoHistory] = useState<number[]>(() => Array.from({ length: MAX_POINTS }, (_, i) => -12.4 + Math.sin(i * 0.41) * 0.6))
+  const [offset, setOffset] = useState(0)
+  const [smooth, setSmooth] = useState(-12.4)
+  const [infoOpen, setInfoOpen] = useState(false)
+  const [dexOpen, setDexOpen] = useState(false)
+  const [foundSet, setFoundSet] = useState<Set<PlanetKind>>(new Set())
+  const [targetFound, setTargetFound] = useState(false)
+  const [swirl, setSwirl] = useState(0)
+  const holdStart = useRef<number | null>(null)
+  const prevAngle = useRef(-12.4)
+
+  const connected = status === "connected"
+  const raw = connected ? readings.at(-1)?.value ?? 0 : demoAngle
+  const angle = clamp(raw - offset, ANGLE_MIN, ANGLE_MAX)
+
+  useEffect(() => {
+    const id = setInterval(() => setSmooth((s) => (Math.abs(angle - s) < 0.05 ? angle : s + (angle - s) * 0.3)), 50)
+    return () => clearInterval(id)
+  }, [angle])
+
+  useEffect(() => {
+    if (connected) return
+    const id = setInterval(() => setDemoHistory((h) => [...h, demoAngle + (Math.random() - 0.5) * 0.4].slice(-MAX_POINTS)), POLL_MS)
+    return () => clearInterval(id)
+  }, [connected, demoAngle])
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      const d = Math.abs(angle - prevAngle.current)
+      prevAngle.current = angle
+      setSwirl((s) => s * 0.6 + clamp(d / 2, 0, 1) * 0.4)
+    }, 100)
+    return () => clearInterval(id)
+  }, [angle])
+
+  const target = getPlanet(TODAY_TARGET_ID)
+  const nearest = nearestPlanet(angle)
+  const d = Math.abs(angle - nearest.angle)
+  const form = 1 - smoothstep(FOUND_RANGE, GATHER_RANGE, d)
+  const isStar = d <= FOUND_RANGE
+  const level = getScreenLevel(angle)
+  const distance = Math.abs(target.angle - angle)
+
+  useEffect(() => {
+    if (distance <= FOUND_RANGE) {
+      holdStart.current ??= performance.now()
+      const id = setTimeout(() => setTargetFound(true), Math.max(0, HOLD_MS - (performance.now() - holdStart.current)))
+      return () => clearTimeout(id)
+    }
+    holdStart.current = null
+    if (distance > 0.5) setTargetFound(false)
+  }, [distance])
+
+  useEffect(() => {
+    if (isStar) setFoundSet((s) => (s.has(nearest.id) ? s : new Set(s).add(nearest.id)))
+    else setInfoOpen(false)
+  }, [isStar, nearest.id])
+
+  const pwm = Math.round(255 * level * level)
+  const values = useMemo(() => (connected ? readings.map((r) => r.value - offset) : demoHistory), [connected, readings, demoHistory, offset])
+
+  // 데모 바 초기화: 연결할 때도, 해제할 때도 가운데(0°)로. 0° 맞추기 값도 지운다
+  const resetDemo = () => {
+    setDemoAngle(0)
+    setOffset(0)
+    setDemoHistory(Array.from({ length: MAX_POINTS }, () => 0))
+  }
+  const prevStatus = useRef<Status>("disconnected")
+  useEffect(() => {
+    const was = prevStatus.current
+    prevStatus.current = status
+    if ((was === "connected") !== (status === "connected")) resetDemo()
+  }, [status])
+
+  const onSensor = async () => {
+    if (connected) {
+      await disconnectSensor()
+      setStatus("disconnected")
+      return
+    }
+    resetDemo()
+    await connectSensor({
+      onInit: (rows) => setReadings(rows),
+      onReading: (row) => setReadings((rs) => [...rs, row].slice(-MAX_POINTS)),
+      onStatus: setStatus,
+    })
+  }
+  useEffect(() => () => void disconnectSensor(), [])
+
+  // 0° 맞추기: 센서가 있으면 지금 각도를 0으로, 데모일 때는 슬라이더를 가운데로
+  const atZero = Math.abs(angle) < 0.05
+  const onZero = () => {
+    if (connected) setOffset(raw)
+    else { setOffset(0); setDemoAngle(0) }
+  }
+
+  useEffect(() => {
+    if (connected) return
+    const on = (e: KeyboardEvent) => {
+      const step = e.shiftKey ? 1 : 0.1
+      if (e.key === "ArrowLeft") setDemoAngle((a) => Math.round(clamp(a - step, ANGLE_MIN, ANGLE_MAX) * 10) / 10)
+      if (e.key === "ArrowRight") setDemoAngle((a) => Math.round(clamp(a + step, ANGLE_MIN, ANGLE_MAX) * 10) / 10)
+    }
+    window.addEventListener("keydown", on)
+    return () => window.removeEventListener("keydown", on)
+  }, [connected])
+
+  const data = [
+    { label: "기울기", value: <Deg v={smooth} />, ratio: Math.abs(smooth) / 45 },
+    { label: "입자 개수", value: Math.round(nearest.particles * (0.27 + 0.73 * form)).toLocaleString(), ratio: 0.27 + 0.73 * form },
+    { label: "고리 밀도", value: `${Math.round(nearest.ringDensity * form * 100)}%`, ratio: nearest.ringDensity * form },
+    { label: "떨어진 거리", value: <Deg v={distance} />, ratio: 1 - Math.min(distance, 10) / 10 },
+  ]
+
+  const sensorLabel = status === "connected" ? "연결 해제" : status === "connecting" ? "연결 중" : status === "error" ? "다시 연결" : "센서 연결"
+  const sensorClass = status === "connected" ? "btn btn-primary" : `btn btn-key${status === "connecting" ? " is-connecting" : ""}${status === "error" ? " is-error" : ""}`
+
+  // ---------- 웹 무대 1440 × 1080 ----------
+  const web = (
+    <>
+      <Sky cx={596} cy={1437.6} r={385} />
+
+      <At x={80} y={42} className="t-wide" style={{ fontSize: 22, letterSpacing: "0.08em" }}>{PRODUCT.name}</At>
+      <At x={908} y={40} w={192} h={48}><button className={sensorClass} onClick={onSensor}><ParticleIcon size={18} /><span>{sensorLabel}</span></button></At>
+      <At x={1110} y={40} w={192} h={48}><button className="btn btn-key" onClick={onZero} disabled={atZero}><ZeroIcon size={18} /><span>0° 맞추기</span></button></At>
+      <At x={1312} y={40} w={48} h={48}><button className="btn btn-key btn-sq" onClick={() => setDexOpen(true)} aria-label="도감"><DexIcon size={16} /></button></At>
+
+      <At x={80} y={128} w={1032} h={613} className="plate">
+        <Orb planet={nearest.id} form={form} level={level} swirl={swirl} width={1032} height={613} cx={614} cy={293} unit={337.5} copies={2} />
+        <At x={48} y={32} className={`status${isStar ? " is-lock" : ""}`}>{isStar ? "LOCKED" : "SCANNING"}</At>
+        <At x={880} y={32} w={116}><Hatch w="100%" /></At>
+        <At x={880} y={52} style={{ color: isStar ? "var(--ink)" : "var(--ink-3)" }}><Stencil text={pad2(nearest.index)} height={58} /></At>
+        <At x={0} y={124} w={996} className="tag" style={{ textAlign: "right" }}>OBJECT / {pad2(PLANETS.length)}</At>
+        <At x={0} y={142} w={996} className="tag" style={{ textAlign: "right", color: "var(--signal)" }}>TARGET <Deg v={target.angle} /></At>
+        <At x={36} y={580} w={960} h={1} style={{ background: "var(--line)" }} />
+        <At x={48} y={590} className="tag">SENSOR {connected ? "ONLINE" : "DEMO"}</At>
+        <At x={190} y={590} className="tag">LAMP PWM {pwm}</At>
+        <At x={0} y={590} w={996} className="tag" style={{ textAlign: "right" }}>FOUND {foundSet.size} / {PLANETS.length}</At>
+        {data.map((it, i) => {
+          const y = [84, 204, 325, 445][i]
+          return (
+            <div key={it.label}>
+              <At x={48} y={y} className="label">{it.label}</At>
+              <At x={48} y={y + 22}><Meter ratio={it.ratio} /></At>
+              <At x={48} y={y + 44} className="value">{it.value}</At>
+              {i < 3 && <At x={48} y={[190, 311, 431][i]} w={220} h={1} style={{ background: "var(--line)" }} />}
+            </div>
+          )
+        })}
+        {isStar ? (
+          <>
+            <Center cx={614} y={500} className="planet-name" style={{ fontSize: 26 }}>{nearest.name}</Center>
+            <Center cx={614} y={543} className="planet-note">{nearest.note}</Center>
+          </>
+        ) : (
+          <Center cx={614} y={520} className="prompt">램프를 기울여 천체를 찾아보세요</Center>
+        )}
+      </At>
+
+      <ArcDial angle={smooth} x={-237} y={768} width={1428} />
+      <Center cx={596} y={910} className="dial-number"><span style={{ fontSize: 100 }}>{smooth.toFixed(1)}</span></Center>
+      <Center cx={596} y={1032} className="tilt-label"><span style={{ fontSize: 11 }}><span className="deg">°</span> TILT</span></Center>
+      <Mid x={126} y={967} className="tag moss">-45<span className="deg">°</span></Mid>
+      <Center cx={596} y={752} className="tag moss">0<span className="deg">°</span></Center>
+      <Mid x={1066} y={967} className="tag moss">+45<span className="deg">°</span></Mid>
+
+      <At x={1132} y={128} w={228} h={920} className="plate">
+        <At x={20} y={20} className="tag moss" style={{ fontSize: 8 }}>TELEMETRY</At>
+        <At x={0} y={20} w={208} className="tag moss" style={{ fontSize: 7, textAlign: "right" }}>NOW</At>
+        <At x={20} y={40} w={188}><Hatch w="100%" h={6} opacity={0.35} /></At>
+        <At x={22} y={64} w={184} h={790}><Telemetry values={values} found={isStar} level={level} width={184} height={790} vertical /></At>
+        <At x={20} y={888} className="tag" style={{ fontSize: 7 }}>-60S</At>
+        <At x={0} y={888} w={208} className="tag" style={{ fontSize: 7, textAlign: "right" }}>250MS</At>
+      </At>
+    </>
+  )
+
+  // ---------- 모바일 무대 390 × 844 ----------
+  const mobile = (
+    <>
+      <Sky cx={194.8} cy={1000.3} r={166} />
+
+      <At x={16} y={62} className="t-wide" style={{ fontSize: 14, letterSpacing: "0.08em" }}>{PRODUCT.name}</At>
+      <At x={16} y={100} h={34} style={{ display: "flex", gap: 8 }}>
+        <button className={`${sensorClass} btn-sm`} onClick={onSensor}><ParticleIcon size={12} /><span>{sensorLabel}</span></button>
+        <button className="btn btn-key btn-sm" style={{ width: 70 }} onClick={onZero} disabled={atZero}><ZeroIcon size={12} /><span>0°</span></button>
+      </At>
+      <At x={340} y={100} w={34} h={34}><button className="btn btn-key btn-sq" onClick={() => setDexOpen(true)} aria-label="도감"><DexIcon size={11} /></button></At>
+      <At x={16} y={156} className="tag" style={{ fontSize: 8 }}>TODAY</At>
+      <At x={16} y={170} className="planet-name" style={{ fontSize: 13 }}>{target.name}</At>
+      <At x={0} y={166} w={374} className="t-wide" style={{ fontSize: 15, color: "var(--signal)", textAlign: "right" }}><Deg v={target.angle} /></At>
+
+      <At x={16} y={206} w={358} h={340} className="plate sm" onClick={() => isStar && setInfoOpen((o) => !o)}>
+        {!infoOpen && <Orb planet={nearest.id} form={form} level={level} swirl={swirl} width={358} height={340} cx={179} cy={150} unit={200} />}
+        {!infoOpen && <>
+          <At x={18} y={18} className={`status${isStar ? " is-lock" : ""}`} style={{ fontSize: 7 }}>{isStar ? "LOCKED" : "SCANNING"}</At>
+          <At x={292} y={16} w={48}><Hatch w="100%" h={6} /></At>
+          <At x={292} y={28} style={{ color: isStar ? "var(--ink)" : "var(--ink-3)" }}><Stencil text={pad2(nearest.index)} height={24} gap={5} /></At>
+        </>}
+        {infoOpen && <At x={18} y={16} className="tag" style={{ fontSize: 8 }}>{pad2(nearest.index)} / {pad2(PLANETS.length)}</At>}
+        {infoOpen ? (
+          <>
+            <At x={0} y={16} w={340} className="tag" style={{ fontSize: 7, textAlign: "right" }}>TAP TO RETURN</At>
+            <At x={18} y={46} className="planet-name" style={{ fontSize: 24 }}>{nearest.name}</At>
+            <At x={18} y={86} style={{ fontSize: 14, fontWeight: 500 }}>{nearest.nameKo}</At>
+            <At x={18} y={114} style={{ fontSize: 12, color: "var(--moss)", lineHeight: 1.6 }}>{nearest.description[0]}<br />{nearest.description[1]}</At>
+            <At x={18} y={172} w={322} h={1} style={{ background: "var(--line)" }} />
+            {data.map((it, i) => (
+              <At key={it.label} x={i % 2 ? 190 : 18} y={i < 2 ? 190 : 266}>
+                <div className="label" style={{ fontSize: 11 }}>{it.label}</div>
+                <div style={{ margin: "7px 0" }}><Meter ratio={it.ratio} bars={20} /></div>
+                <div className="value" style={{ fontSize: 20 }}>{it.value}</div>
+              </At>
+            ))}
+          </>
+        ) : isStar ? (
+          <>
+            <Center cx={179} y={284} className="planet-name" style={{ fontSize: 18 }}>{nearest.name}</Center>
+            <Center cx={179} y={310} className="planet-note" style={{ fontSize: 9 }}>{nearest.note}</Center>
+          </>
+        ) : (
+          <Center cx={179} y={296} className="prompt" style={{ fontSize: 14 }}>램프를 기울여 천체를 찾아보세요</Center>
+        )}
+      </At>
+
+      <At x={16} y={558} w={358} h={149} className="plate sm">
+        <At x={16} y={12} className="tag moss" style={{ fontSize: 7 }}>TELEMETRY</At>
+        <At x={16} y={28} w={326} h={109}><Telemetry values={values} found={isStar} level={level} width={326} height={109} /></At>
+      </At>
+
+      <ArcDial angle={smooth} x={-175} y={703} width={634} />
+      <Center cx={195} y={766} className="dial-number"><span style={{ fontSize: 50 }}>{smooth.toFixed(1)}</span></Center>
+      <Center cx={195} y={826} className="tilt-label"><span style={{ fontSize: 7 }}><span className="deg">°</span> TILT</span></Center>
+    </>
+  )
+
+  const SW = wide ? 1440 : 390, SH = wide ? 1080 : 844
+  const scale = wide ? Math.min(vp.w / SW, (vp.h - 48) / SH) : vp.w / SW
+
+  return (
+    <div className="app">
+      <div className="stage-wrap" style={{ width: SW * scale, height: SH * scale }}>
+        <div className="stage" style={{ width: SW, height: SH, transform: `scale(${scale})` }}>{wide ? web : mobile}</div>
+      </div>
+
+      {(
+        <label className={`demo${connected ? " is-hidden" : ""}`} aria-hidden={connected}>
+          <span className="tag" style={{ fontSize: 10 }}>DEMO</span>
+          <input type="range" min={ANGLE_MIN} max={ANGLE_MAX} step={0.1} value={demoAngle} onChange={(e) => setDemoAngle(parseFloat(e.target.value))} disabled={connected} aria-label="기울기 데모" />
+        </label>
+      )}
+
+      {dexOpen && <Dex found={foundSet} angle={angle} wide={wide} onClose={() => setDexOpen(false)} />}
+      {targetFound && <div className="found-toast">FOUND  {target.name}</div>}
+    </div>
+  )
+}
