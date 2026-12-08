@@ -253,12 +253,10 @@ export default function App() {
 
       <At x={1132} y={128} w={228} h={920} className="glass">
         <At x={20} y={20} className="tag moss" style={{ fontSize: 8 }}>TELEMETRY</At>
-        <At x={0} y={20} w={208} className="tag moss" style={{ fontSize: 7, textAlign: "right" }}>NOW</At>
+        <At x={0} y={20} w={208} className="tag" style={{ fontSize: 7, textAlign: "right", color: connected ? "var(--signal)" : "var(--moss-dim)" }}>{connected ? "LIVE" : "DEMO"}</At>
         <At x={20} y={40} w={188}><Hatch w="100%" h={6} opacity={0.35} /></At>
         <At x={20} y={866} w={188}><Hatch w="100%" h={6} opacity={0.35} /></At>
         <At x={22} y={64} w={184} h={790}><Telemetry values={values} found={isStar} level={level} width={184} height={790} vertical /></At>
-        <At x={20} y={888} className="tag" style={{ fontSize: 7 }}>-60S</At>
-        <At x={0} y={888} w={208} className="tag" style={{ fontSize: 7, textAlign: "right" }}>250MS</At>
       </At>
     </>
   )
