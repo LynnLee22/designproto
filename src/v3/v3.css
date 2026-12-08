@@ -51,7 +51,7 @@ button { border: 0; font: inherit; color: inherit; cursor: pointer; background: 
 .tilt-label { font-family: var(--font-wide); letter-spacing: 0.12em; color: var(--moss); }
 .planet-name { font-family: var(--font-wide); letter-spacing: 0.2em; color: var(--ink); }
 .planet-note { font-family: var(--font-wide); font-size: 11px; color: var(--moss); }
-.prompt { font-size: 16px; font-weight: 500; color: var(--moss); }
+.prompt { font-size: 16px; font-weight: 500; color: var(--signal); }
 
 /* 리퀴드 글라스 상자: 거의 투명, 가장자리에 빛이 맺히는 테두리만 */
 .glass {
@@ -200,3 +200,4 @@ button { border: 0; font: inherit; color: inherit; cursor: pointer; background: 
 /* 다이얼 숫자: Michroma 는 굵기가 하나뿐이라, 바탕색 외곽선을 덮어 획을 얇게 깎는다 */
 .dial-number .thin { -webkit-text-stroke: 1.2px var(--void); paint-order: fill stroke; }
 .dial-number .thin.sm { -webkit-text-stroke: 0.5px var(--void); }
+.dex-note { font-family: var(--font-wide); font-size: 9px; color: var(--moss-dim); margin-top: 6px; }

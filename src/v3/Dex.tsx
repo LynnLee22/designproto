@@ -94,6 +94,7 @@ export function Dex({ found, angle, wide, onClose }: Props) {
                   <div className="dex-foot">
                     <div className="dex-name">{q.name}</div>
                     <div className="dex-ko">{q.nameKo}</div>
+                    <div className="dex-note">{q.note}</div>
                   </div>
                 </button>
               )

@@ -237,8 +237,7 @@ export default function App() {
         })}
         {isStar && (
           <>
-            <Center cx={614} y={500} className="planet-name" style={{ fontSize: 26 }}>{nearest.name}</Center>
-            <Center cx={614} y={543} className="planet-note">{nearest.note}</Center>
+            <Center cx={614} y={505} className="planet-name" style={{ fontSize: 34 }}>{nearest.name}</Center>
           </>
         )}
         <At x={48} y={584} w={948}><Hatch w="100%" h={6} opacity={0.35} /></At>
@@ -304,8 +303,7 @@ export default function App() {
           <>
             {isStar && (
               <>
-                <Center cx={179} y={284} className="planet-name" style={{ fontSize: 18 }}>{nearest.name}</Center>
-                <Center cx={179} y={310} className="planet-note" style={{ fontSize: 9 }}>{nearest.note}</Center>
+                <Center cx={179} y={288} className="planet-name" style={{ fontSize: 22 }}>{nearest.name}</Center>
               </>
             )}
             <At x={18} y={328} w={322}><Hatch w="100%" h={4} opacity={0.35} /></At>
