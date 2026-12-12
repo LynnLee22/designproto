@@ -26,6 +26,7 @@ export default defineConfig(({ mode }) => {
           main: path.resolve(__dirname, 'index.html'),
           v2: path.resolve(__dirname, 'v2/index.html'),
           v3: path.resolve(__dirname, 'v3/index.html'),
+          signal: path.resolve(__dirname, 'signal/index.html'),
         },
       },
     },
