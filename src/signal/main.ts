@@ -87,7 +87,6 @@ async function idle() {
     <section class="scene">
       <div class="beacon"></div>
       <h1 class="title wide"></h1>
-      <p class="src wide fade hide">SOURCE  GARGANTUA  +18<span class="deg">°</span></p>
       <button class="open fade hide" type="button">OPEN</button>
     </section>`
   const open = app.querySelector<HTMLButtonElement>(".open")!
@@ -95,8 +94,6 @@ async function idle() {
   await sleep(700)
   await fadeIn(app.querySelector(".title")!, `NEW SIGNAL DETECTED<span class="cur"></span>`, id, 1100)
   if (!alive(id)) return
-  await sleep(300)
-  app.querySelector(".src")!.classList.remove("hide")
   await sleep(500)
   open.classList.remove("hide")
   open.focus({ preventScroll: true })
