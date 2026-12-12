@@ -4,9 +4,13 @@
 import "./product.css"
 import control from "./assets/control.jpg"
 import { QR_ROWS } from "./qr"
+import r01 from "./assets/render-01.jpg"
+import r02 from "./assets/render-02.jpg"
+import r03 from "./assets/render-03.jpg"
+import r05 from "./assets/render-05.jpg"
 
-// 렌더가 준비되면 이 배열에 이미지 주소만 넣으면 된다 (5장)
-const RENDERS: (string | null)[] = [null, null, null, null, null]
+// 첫 화면 렌더 5장 (16:9 로 잘라 둔 것). 아직 없는 자리는 null
+const RENDERS: (string | null)[] = [r01, r02, r03, null, r05]
 const RECORDS_URL = "../v3/" + location.search
 
 const KEYWORDS = [
