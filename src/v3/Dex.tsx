@@ -81,7 +81,6 @@ export function Dex({ found, angle, wide, onClose }: Props) {
                 <Orb key={p.id} planet={p.id} form={1} level={0.7} swirl={0} width={big} height={big} cx={big / 2} cy={big / 2} unit={big * 0.42} interactive swing />
               </div>
             </div>
-            <div className="dex-hint">드래그해서 돌려 보세요</div>
             <div style={{ display: "flex", alignItems: "flex-end", gap: 14, marginTop: 18 }}>
               <NumBlock text={pad2(p.index)} height={wide ? 38 : 28} hatch={0.26} color="var(--ink)" />
               <div className="planet-name" style={{ fontSize: wide ? 26 : 20 }}>{p.name}</div>
