@@ -1,0 +1,119 @@
+/* TILT MONO 제품 소개 메인 (웹 기준, 휴대폰에서는 깨지지 않을 정도만) */
+@import url("https://fonts.googleapis.com/css2?family=Michroma&display=swap");
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css");
+
+:root {
+  --void: #0b0908;
+  --ink: #f4efe8;
+  --ink-2: rgb(244 239 232 / 0.62);
+  --ink-3: rgb(244 239 232 / 0.38);
+  --moss: #99a57d;
+  --moss-dim: #6b735a;
+  --line: rgb(255 255 255 / 0.08);
+  --wide: "Michroma", sans-serif;
+  --sans: "Pretendard Variable", Pretendard, sans-serif;
+  --pad: 80px;
+}
+
+@layer base {
+  body {
+    background: var(--void) radial-gradient(rgb(244 239 232 / 0.045) 0.8px, transparent 1.2px) 0 0 / 16px 16px;
+    color: var(--ink);
+    font-family: var(--sans);
+    word-break: keep-all;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+}
+
+.wide { font-family: var(--wide); font-weight: 400; }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 0 var(--pad); }
+.hatch { height: 6px; opacity: 0.35; background: repeating-linear-gradient(45deg, var(--ink) 0 2.4px, transparent 2.4px 6.5px); }
+.glass { position: relative; background: rgb(255 255 255 / 0.006); backdrop-filter: blur(6px) saturate(130%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), inset 0 -1px 0 rgb(255 255 255 / 0.03); }
+.glass::before {
+  content: ""; position: absolute; inset: 0; padding: 1px; pointer-events: none;
+  background: linear-gradient(140deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.08) 18%, rgb(255 255 255 / 0.02) 50%, rgb(255 255 255 / 0.06) 80%, rgb(255 255 255 / 0.28));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.btn {
+  display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px;
+  font-size: 14px; font-weight: 500; color: #140803;
+  background: linear-gradient(90deg, #3a1a08, #eb4604 45%, #ffd9a8);
+  box-shadow: 0 8px 28px rgb(235 70 4 / 0.35);
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.3, 1.2);
+}
+.btn:hover { transform: scale(1.04); }
+.btn:active { transform: scale(0.95); }
+
+/* 머리 */
+.top { position: absolute; left: 0; right: 0; top: 0; z-index: 5; }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 84px; }
+.top .logo { font-size: 18px; }
+.top nav { display: flex; align-items: center; gap: 34px; }
+.top nav a.menu { font-family: var(--wide); font-size: 12px; color: var(--ink-2); transition: color 180ms ease; }
+.top nav a.menu:hover { color: var(--ink); }
+
+/* 첫 화면: 렌더 5장이 5초마다 바뀜 */
+.hero { position: relative; height: 100vh; min-height: 720px; overflow: hidden; }
+.slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1200ms ease; background: #0d0b0a center / cover no-repeat; }
+.slide.on { opacity: 1; }
+.slide.empty { display: grid; place-items: center; background: repeating-linear-gradient(45deg, rgb(244 239 232 / 0.025) 0 2px, transparent 2px 9px), #0d0b0a; }
+.slide.empty span { font-family: var(--wide); font-size: 12px; color: var(--ink-3); }
+.hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgb(11 9 8 / 0.55), transparent 22%, transparent 55%, rgb(11 9 8 / 0.9)); }
+.hero .copy { position: absolute; left: 0; right: 0; bottom: 64px; z-index: 2; }
+.hero .copy .wrap { display: flex; align-items: flex-end; justify-content: space-between; }
+.hero h1 { font-size: 72px; line-height: 1.1; }
+.hero .lead { margin-top: 18px; font-size: 22px; font-weight: 500; line-height: 1.5; }
+.count { text-align: right; }
+.count .n { font-family: var(--wide); font-size: 12px; color: var(--ink-2); }
+.count .bars { display: flex; gap: 6px; margin-top: 12px; }
+.count .bars i { width: 28px; height: 2px; background: rgb(244 239 232 / 0.2); }
+.count .bars i.on { background: var(--ink); }
+
+/* 키워드 */
+.kw { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
+.kw > div { padding: 26px 28px 26px 0; }
+.kw > div + div { padding-left: 28px; border-left: 1px solid var(--line); }
+.kw .head { display: flex; align-items: flex-end; gap: 12px; }
+.kw .head svg { display: block; }
+.kw .word { font-size: 18px; line-height: 1; }
+.kw p { margin-top: 12px; font-size: 15px; color: var(--ink-2); }
+
+/* 기록 열기 */
+.next { padding-top: 120px; padding-bottom: 100px; }
+.next .panel { display: grid; grid-template-columns: 1fr 560px; gap: 40px; padding: 48px 48px 0; overflow: hidden; }
+.next .tag { font-family: var(--wide); font-size: 12px; color: var(--moss-dim); }
+.next h2 { margin: 14px 0 16px; font-size: 40px; font-weight: 600; }
+.next p { font-size: 16px; line-height: 1.7; color: var(--ink-2); }
+.next .btn { margin-top: 28px; }
+.next .shot { height: 340px; background: center top / 100% auto no-repeat; -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); }
+
+/* 아래 */
+footer { border-top: 1px solid var(--line); }
+footer .wrap { display: flex; align-items: center; justify-content: space-between; height: 150px; font-size: 13px; color: var(--moss-dim); }
+footer .gh { color: var(--moss); }
+footer .qr { display: flex; align-items: center; gap: 16px; }
+footer .qr svg { display: block; }
+
+@media (max-width: 767px) {
+  :root { --pad: 20px; }
+  .top .wrap { height: 64px; }
+  .top .logo { font-size: 14px; }
+  .top nav { gap: 16px; }
+  .top nav a.menu { display: none; }
+  .btn { height: 36px; padding: 0 16px; font-size: 13px; }
+  .hero { min-height: 560px; height: 86vh; }
+  .hero .copy { bottom: 36px; }
+  .hero .copy .wrap { display: block; }
+  .hero h1 { font-size: 38px; }
+  .hero .lead { font-size: 17px; }
+  .count { text-align: left; margin-top: 20px; }
+  .kw { grid-template-columns: 1fr; }
+  .kw > div, .kw > div + div { padding: 20px 0; border-left: 0; }
+  .kw > div + div { border-top: 1px solid var(--line); }
+  .next { padding-top: 70px; padding-bottom: 60px; }
+  .next .panel { grid-template-columns: 1fr; padding: 28px 22px 0; }
+  .next h2 { font-size: 28px; }
+  .next .shot { height: 200px; }
+  footer .wrap { flex-direction: column; justify-content: center; gap: 14px; height: auto; padding: 32px 20px; }
+}

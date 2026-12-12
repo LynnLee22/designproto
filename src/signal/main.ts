@@ -12,7 +12,7 @@ const LINES: [string, string][] = [
   ["I will never hear the answer. So I am leaving what I saw as code.", "대답은 들을 수 없겠죠.\n대신 제가 본 것들을 코드로 남겨 둘게요."],
   ["I set the angles as access codes. Tilt the lamp slowly to find them.", "각도를 열람 코드로 설정했어요.\n램프를 천천히 기울여서 찾아 주세요."],
 ]
-const NEXT_URL = "../v3/" + location.search
+const NEXT_URL = "../product/" + location.search
 
 const MORSE: Record<string, string> = {
   A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", F: "..-.", G: "--.", H: "....", I: "..", J: ".---", K: "-.-", L: ".-..", M: "--",

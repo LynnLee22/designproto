@@ -75,7 +75,7 @@ button { border: 0; font: inherit; color: inherit; cursor: pointer; background: 
 /* 버튼: 올리면 살짝 커지고, 누르면 눌리고, 쓸 수 없을 때는 흐려진다 */
 .btn {
   width: 100%; height: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px;
-  font-size: 13.5px; font-weight: 500; letter-spacing: 0.01em;
+  font-size: 14px; font-weight: 500; letter-spacing: 0.01em;
   transition: transform 180ms cubic-bezier(.2,.8,.3,1.2), box-shadow 180ms ease-out, opacity 250ms, filter 180ms;
 }
 .btn:hover:not(:disabled) { transform: scale(1.04); }

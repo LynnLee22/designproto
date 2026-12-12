@@ -244,7 +244,7 @@ export default function App() {
     <>
       <Sky cx={596} cy={1437.6} r={385} />
 
-      <At x={80} y={42} className="t-wide" style={{ fontSize: 26.4, letterSpacing: "0.08em" }}>{PRODUCT.name}</At>
+      <At x={80} y={42} className="t-wide" style={{ fontSize: 26, letterSpacing: "0.08em" }}>{PRODUCT.name}</At>
       <At x={908} y={40} w={192} h={48}><button className={sensorClass} onClick={onSensor}><ParticleIcon size={18} /><span>{sensorLabel}</span></button></At>
       <At x={1110} y={40} w={192} h={48}><button className="btn btn-glass" onClick={onZero} disabled={atZero}><ZeroIcon size={18} /><span>0° 맞추기</span></button></At>
       <At x={1312} y={40} w={48} h={48}><button className="btn btn-round" onClick={() => setDexOpen(true)} aria-label="도감"><DexIcon size={16} /></button></At>
@@ -361,7 +361,7 @@ export default function App() {
     <>
       <Sky cx={512} cy={DY + 553} r={318} />
 
-      <At x={48} y={46} className="t-wide" style={{ fontSize: 26.4, letterSpacing: "0.08em" }}>{PRODUCT.name}</At>
+      <At x={48} y={46} className="t-wide" style={{ fontSize: 26, letterSpacing: "0.08em" }}>{PRODUCT.name}</At>
       <At x={548} y={40} w={180} h={48}><button className={sensorClass} onClick={onSensor}><ParticleIcon size={18} /><span>{sensorLabel}</span></button></At>
       <At x={738} y={40} w={180} h={48}><button className="btn btn-glass" onClick={onZero} disabled={atZero}><ZeroIcon size={18} /><span>0° 맞추기</span></button></At>
       <At x={928} y={40} w={48} h={48}><button className="btn btn-round" onClick={() => setDexOpen(true)} aria-label="도감"><DexIcon size={16} /></button></At>
