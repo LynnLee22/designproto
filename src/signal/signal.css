@@ -64,7 +64,7 @@
 .morse .l { display: block; width: 15px; height: 3px; background: var(--ink); }
 .morse .cur { width: 15px; height: 0; border-bottom-width: 3px; margin-left: 10px; transform: none; }
 .en { margin-top: 16px; min-height: 1.7em; max-width: 760px; font-family: var(--wide); font-size: 12px; line-height: 1.7; color: var(--moss-dim); }
-.burst { width: 300px; height: 120px; margin: 46px 0 40px; }
+.burst { width: 300px; height: 120px; margin: 46px 0 72px; }
 .ko {
   min-height: 3em; max-width: 900px;
   font-size: 34px; font-weight: 500; line-height: 1.5; color: #e7f0d8;
@@ -93,7 +93,7 @@
   .morse .l { width: 9px; height: 2px; }
   .morse .cur { width: 9px; border-bottom-width: 2px; }
   .en { font-size: 10px; }
-  .burst { width: 220px; height: 90px; margin: 30px 0 28px; }
+  .burst { width: 220px; height: 90px; margin: 30px 0 44px; }
   .ko { font-size: 19px; }
   .corner { bottom: 24px; }
   .step { left: 20px; }

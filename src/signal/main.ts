@@ -29,15 +29,15 @@ let run = 0 // SKIP 이나 다시 시작할 때 진행 중인 흐름을 끊는 �
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, reduced ? 0 : ms))
 const alive = (id: number) => id === run
 
-async function typeText(el: HTMLElement, text: string, ms: number, id: number) {
-  el.textContent = ""
-  const span = document.createElement("span")
-  el.append(span)
-  for (const ch of text) {
-    if (!alive(id)) return
-    span.textContent += ch
-    if (ch !== " ") await sleep(ms)
-  }
+
+// 글자는 타이핑 없이 서서히 나타나게
+async function fadeIn(el: HTMLElement, html: string, id: number, ms = 900) {
+  el.classList.add("fade", "hide")
+  el.innerHTML = html
+  await sleep(30)
+  if (!alive(id)) return
+  el.classList.remove("hide")
+  await sleep(ms)
 }
 
 // 신호 조각: 가운데가 높은 세로 선 묶음. 세기(level)에 따라 출렁임이 커진다
@@ -86,14 +86,14 @@ async function idle() {
   app.innerHTML = `
     <section class="scene">
       <div class="beacon"></div>
-      <h1 class="title wide"><span class="t"></span><span class="cur"></span></h1>
+      <h1 class="title wide"></h1>
       <p class="src wide fade hide">SOURCE  GARGANTUA  +18<span class="deg">°</span></p>
       <button class="open fade hide" type="button">OPEN</button>
     </section>`
   const open = app.querySelector<HTMLButtonElement>(".open")!
   open.addEventListener("click", () => monologue())
   await sleep(700)
-  await typeText(app.querySelector(".t")!, "NEW SIGNAL DETECTED", 55, id)
+  await fadeIn(app.querySelector(".title")!, `NEW SIGNAL DETECTED<span class="cur"></span>`, id, 1100)
   if (!alive(id)) return
   await sleep(300)
   app.querySelector(".src")!.classList.remove("hide")
@@ -127,7 +127,7 @@ async function monologue() {
     if (!alive(id)) return
     const [eng, kor] = LINES[k]
     step.textContent = `0${k + 1} / 0${LINES.length}`
-    mo.innerHTML = ""; en.textContent = ""; en.classList.add("hide"); ko.textContent = ""
+    mo.innerHTML = ""; en.textContent = ""; en.classList.add("hide"); ko.classList.add("hide"); ko.textContent = ""
     scene.classList.remove("out")
 
     // 1) 모스 부호를 한 칸씩
@@ -155,12 +155,11 @@ async function monologue() {
     if (!alive(id)) return
 
     // 3) 영어 원문, 한국어 독백
-    en.textContent = eng; en.classList.remove("hide")
     level = 0.6
-    await typeText(ko, kor, 55, id)
-    ko.innerHTML = ko.textContent!.replace(/\n/g, "<br>")
+    en.textContent = eng; en.classList.remove("hide")
+    await fadeIn(ko, kor.replace(/\n/g, "<br>"), id, 900)
     level = 0.3
-    await sleep(2600)
+    await sleep(3000)
     if (!alive(id)) return
     if (k < LINES.length - 1) { scene.classList.add("out"); await sleep(650) }
   }
@@ -172,11 +171,11 @@ async function ending() {
   const id = ++run
   app.innerHTML = `
     <section class="scene">
-      <h1 class="title wide"><span class="t"></span><span class="cur"></span></h1>
+      <h1 class="title wide"></h1>
       <a class="open fade hide" href="${NEXT_URL}" style="display:inline-flex;align-items:center;text-decoration:none">CONTINUE</a>
     </section>`
   await sleep(400)
-  await typeText(app.querySelector(".t")!, "END OF TRANSMISSION", 55, id)
+  await fadeIn(app.querySelector(".title")!, `END OF TRANSMISSION<span class="cur"></span>`, id, 1100)
   if (!alive(id)) return
   await sleep(500)
   app.querySelector(".open")!.classList.remove("hide")
