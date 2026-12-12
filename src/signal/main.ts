@@ -127,11 +127,12 @@ async function monologue() {
     mo.innerHTML = ""; en.textContent = ""; en.classList.add("hide"); ko.classList.add("hide"); ko.textContent = ""
     scene.classList.remove("out")
 
-    // 1) 모스 부호를 한 칸씩
+    // 1) 모스 부호: 전신기처럼 리듬을 두고 타다닥 찍힌다
+    //    점 1칸, 선 2칸 동안 신호가 나가고, 글자 사이 2칸, 단어 사이 4칸 쉰다 (전체 약 3초)
     level = 1
     const words = toMorse(eng)
-    const marks = words.reduce((s, w) => s + w.join("").length, 0)
-    const per = Math.min(16, Math.max(9, 3000 / marks))
+    const units = words.reduce((s, w) => s + w.reduce((a, c) => a + [...c].reduce((b, m) => b + (m === "." ? 2 : 3), 0) + 2, 0) + 4, 0)
+    const u = Math.min(14, Math.max(6, 3000 / units))
     const cursor = document.createElement("span"); cursor.className = "cur"
     for (const w of words) {
       const we = document.createElement("span"); we.className = "w"; mo.append(we, cursor)
@@ -139,10 +140,12 @@ async function monologue() {
         const ce = document.createElement("span"); ce.className = "c"; we.append(ce)
         for (const m of c) {
           if (!alive(id)) return
-          const i = document.createElement("i"); i.className = m === "." ? "d" : "l"; ce.append(i)
-          await sleep(per)
+          const i = document.createElement("i"); i.className = m === "." ? "d hit" : "l hit"; ce.append(i)
+          await sleep(u * (m === "." ? 2 : 3))
         }
+        await sleep(u * 2)
       }
+      await sleep(u * 4)
     }
     mo.append(cursor)
 
