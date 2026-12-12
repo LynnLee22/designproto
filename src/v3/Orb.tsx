@@ -4,7 +4,7 @@
 // - 표면이 천천히 일렁인다 (반지름을 각도마다 조금씩 늘였다 줄였다)
 // - 밝기: 기울일수록(level) 점이 밝아지고 커진다. 화면 전체 색은 바꾸지 않는다
 import { useEffect, useRef } from "react"
-import type { PlanetKind } from "../planets"
+import type { PlanetKind } from "./planets"
 import { COLORS, OUT, evalPoint, getCloud, setView } from "../lib/particles"
 
 type Props = {

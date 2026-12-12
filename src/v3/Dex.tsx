@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type TouchEvent } from "react"
 import { Orb } from "./Orb"
 import { Deg, Meter } from "./ui"
 import { NumBlock } from "./Stencil"
-import { PLANETS, getPlanet, type PlanetKind } from "../planets"
+import { PLANETS, getPlanet, type PlanetKind } from "./planets"
 
 const pad2 = (n: number) => String(n).padStart(2, "0")
 

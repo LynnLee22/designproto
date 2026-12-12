@@ -12,7 +12,7 @@ import { Hatch, NumBlock } from "./Stencil"
 import { Qr } from "./Qr"
 import { DexIcon, ParticleIcon, ZeroIcon } from "../components/Header"
 import { connectSensor, disconnectSensor, type Reading, type Status } from "../lib/device"
-import { PLANETS, getPlanet, nearestPlanet, type PlanetKind } from "../planets"
+import { PLANETS, getPlanet, nearestPlanet, type PlanetKind } from "./planets"
 import { ANGLE_MAX, ANGLE_MIN, MAX_POINTS, POLL_MS, PRODUCT, clamp, smoothstep } from "../product"
 
 const V3_TARGET: PlanetKind = "gargantua"
