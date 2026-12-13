@@ -7,10 +7,11 @@ import { QR_ROWS } from "./qr"
 import r01 from "./assets/render-01.jpg"
 import r02 from "./assets/render-02.jpg"
 import r03 from "./assets/render-03.jpg"
+import r04 from "./assets/render-04.jpg"
 import r05 from "./assets/render-05.jpg"
 
 // 첫 화면 렌더 5장 (16:9 로 잘라 둔 것). 아직 없는 자리는 null
-const RENDERS: (string | null)[] = [r01, r02, r03, null, r05]
+const RENDERS: (string | null)[] = [r01, r02, r03, r04, r05]
 const RECORDS_URL = "../v3/" + location.search
 
 const KEYWORDS = [
@@ -65,7 +66,7 @@ app.innerHTML = `
         <h1 class="wide">TILT MONO</h1>
         <p class="lead">우주를 떠도는 TARS의 기록을<br>램프를 기울여 하나씩 들여다보는 조명</p>
       </div>
-      <div class="count"><div class="n wide"></div><div class="bars">${RENDERS.map(() => "<i></i>").join("")}</div></div>
+      <div class="count"><div class="n wide"></div><div class="bars">${RENDERS.map((_, i) => `<button type="button" aria-label="렌더 0${i + 1} 보기"><i></i></button>`).join("")}</div></div>
     </div></div>
   </section>
 
@@ -93,15 +94,26 @@ app.innerHTML = `
     <div class="qr">${qr(88)}<span>휴대폰으로 열기</span></div>
   </div></footer>`
 
-// 슬라이드: 5초마다 다음 장으로
+// 슬라이드: 5초마다 다음 장으로. 지나간 장은 살짝 왼쪽으로 밀리며 사라짐
+// 아래 막대를 누르면 그 장으로 바로 넘어가고, 타이머는 처음부터 다시 셈
 const slides = [...app.querySelectorAll<HTMLElement>(".slide")]
-const bars = [...app.querySelectorAll<HTMLElement>(".count .bars i")]
+const bars = [...app.querySelectorAll<HTMLButtonElement>(".count .bars button")]
 const counter = app.querySelector<HTMLElement>(".count .n")!
 let cur = 0
+let timer = 0
 const show = (i: number) => {
-  slides.forEach((s, k) => s.classList.toggle("on", k === i))
+  slides.forEach((s, k) => {
+    s.classList.toggle("out", k === cur && k !== i)
+    s.classList.toggle("on", k === i)
+  })
   bars.forEach((b, k) => b.classList.toggle("on", k === i))
   counter.textContent = `0${i + 1} / 0${slides.length}`
+  cur = i
 }
+const restart = () => {
+  clearInterval(timer)
+  timer = window.setInterval(() => show((cur + 1) % slides.length), 5000)
+}
+bars.forEach((b, k) => b.addEventListener("click", () => { if (k !== cur) show(k); restart() }))
 show(0)
-setInterval(() => { cur = (cur + 1) % slides.length; show(cur) }, 5000)
+restart()
