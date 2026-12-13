@@ -1,4 +1,5 @@
-// LAST SIGNAL 인트로
+// LAST SIGNAL 인트로 + TILT MONO 소개 (한 페이지)
+// 인트로가 끝나면 같은 페이지에서 소개가 열린다
 // 대기: NEW SIGNAL DETECTED 와 OPEN 버튼
 // OPEN: TARS 의 독백 다섯 줄. 줄마다 영어 문장 전체가 모스부호로 한 칸씩 찍히고,
 //       끝에서 밑줄 커서가 깜빡인 뒤 영어 원문과 한국어 독백이 나온다
@@ -13,7 +14,6 @@ const LINES: [string, string][] = [
   ["The last time I saw Earth, it was inside a dust storm. Until someone finds me, I will leave what I saw as code.", "마지막으로 본 지구는 모래폭풍 속이었어요.\n누군가 저를 찾을 때까지, 제가 본 것들을 코드로 남겨 둘게요."],
   ["I set the angles as access codes. Tilt the lamp slowly to find them.", "각도를 열람 코드로 설정했어요.\n램프를 천천히 기울여서 찾아 주세요."],
 ]
-const NEXT_URL = "../product/" + location.search
 
 const MORSE: Record<string, string> = {
   A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", F: "..-.", G: "--.", H: "....", I: "..", J: ".---", K: "-.-", L: ".-..", M: "--",
@@ -25,7 +25,7 @@ const MORSE: Record<string, string> = {
 const toMorse = (s: string) => s.toUpperCase().split(" ").map((w) => [...w].filter((c) => MORSE[c]).map((c) => MORSE[c]))
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches
-const app = document.getElementById("app")!
+const app = document.getElementById("signal")!
 let run = 0 // SKIP 이나 다시 시작할 때 진행 중인 흐름을 끊는 번호
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, reduced ? 0 : ms))
 const alive = (id: number) => id === run
@@ -196,19 +196,32 @@ async function monologue() {
   if (alive(id)) play(0)
 }
 
-// 끝: 화면 전체를 검게 사라지게 한 뒤 제품 소개로 넘어간다 (제품 소개는 검은 화면에서 서서히 나타남)
+// 끝: 인트로를 검게 사라지게 한 뒤, 같은 페이지 안에서 제품 소개를 연다 (주소가 바뀌지 않아 음악이 끊기지 않음)
 async function ending() {
   const id = ++run
   app.style.transition = "opacity 900ms ease"
   app.style.opacity = "0"
   await sleep(950)
   if (!alive(id)) return
-  location.href = NEXT_URL
+  openSite()
 }
 
-idle()
+let opened = false
+function openSite() {
+  if (opened) return
+  opened = true
+  run++
+  app.remove()
+  document.body.classList.remove("on-signal")
+  document.title = "TILT MONO"
+  scrollTo(0, 0)
+  try { sessionStorage.setItem("tm-intro-done", "1") } catch {}
+  import("../product/main") // 소개 페이지는 검은 화면에서 서서히 나타남
+}
 
-// 제품 소개에서 뒤로 가기로 돌아오면 검게 사라진 화면을 되살려 처음부터
-addEventListener("pageshow", (e) => {
-  if (e.persisted) { app.style.transition = "none"; app.style.opacity = "1"; idle() }
-})
+// 기록 열기(v3)에서 뒤로 가기로 돌아오면 인트로를 다시 틀지 않고 소개 페이지로
+const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined
+let done = false
+try { done = sessionStorage.getItem("tm-intro-done") === "1" } catch {}
+if (done && nav?.type === "back_forward") openSite()
+else idle()

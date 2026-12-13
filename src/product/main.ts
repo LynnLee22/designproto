@@ -52,7 +52,7 @@ function num(t: string, h: number, c = "#f4efe8") {
 const app = document.getElementById("app")!
 app.innerHTML = `
   <header class="top"><div class="wrap">
-    <a class="logo wide" href="./">TILT MONO</a>
+    <a class="logo wide" href="#">TILT MONO</a>
     <nav>
       <a class="menu" href="#origin">ORIGIN</a>
       <a class="menu" href="#codebook">CODEBOOK</a>

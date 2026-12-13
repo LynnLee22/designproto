@@ -12,8 +12,9 @@
 }
 
 @layer base {
-  html, body { height: 100%; }
-  body {
+  /* 인트로가 떠 있는 동안만 화면을 고정. 끝나면 class 를 떼고 아래 소개 페이지가 스크롤된다 */
+  body.on-signal {
+    height: 100%;
     background: #000;
     color: var(--ink);
     font-family: var(--sans);
@@ -26,6 +27,9 @@
 
 .wide { font-family: var(--wide); font-weight: 400; }
 .deg { font-family: var(--sans); }
+
+/* 인트로 전체를 덮는 막 */
+#signal { position: fixed; inset: 0; z-index: 50; background: #000; color: var(--ink); font-family: var(--sans); }
 
 .scene {
   position: fixed; inset: 0;
