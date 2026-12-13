@@ -80,7 +80,7 @@ app.innerHTML = `
   <section class="wrap origin" id="origin">
     <h2 class="wide">ORIGIN</h2>
     <div class="og-body">
-      ${ORIGIN.map(([h, t]) => `<div><h3>${h}</h3><p>${phrase(t)}</p></div>`).join("")}
+      ${ORIGIN.map(([h, t]) => `<div class="rv"><h3>${h}</h3><p>${phrase(t)}</p></div>`).join("")}
     </div>
   </section>
 
@@ -129,4 +129,17 @@ show(0)
 restart()
 bindCodebook(app)
 lowerForSite()
+
+// ORIGIN 세 문단: 화면에 들어오면 아래에서 스르륵 올라오며 나타남 (한 번만)
+const reveal = new IntersectionObserver((list) => {
+  let k = 0
+  for (const e of list) {
+    if (!e.isIntersecting) continue
+    const el = e.target as HTMLElement
+    el.style.transitionDelay = `${k++ * 180}ms` // 같이 들어오면 위에서부터 차례로
+    el.classList.add("in")
+    reveal.unobserve(el)
+  }
+}, { threshold: 0.35, rootMargin: "0px 0px -8% 0px" })
+app.querySelectorAll(".rv").forEach((el) => reveal.observe(el))
 app.querySelector(".top nav")!.prepend(musicButton("sound"))

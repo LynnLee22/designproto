@@ -78,14 +78,14 @@ export function codebook(num: Num) {
     </div>`
 
   const type = `<div class="cb-typelist">${TYPE.map(([n, f, s, sample]) =>
-    `<div class="row"><div class="spec"><span class="wide">${n}</span><b>${f ? "Michroma" : "Pretendard"} ${s}</b></div><div class="sample ${f}" style="font-size:${s}px">${sample}</div></div>`).join("")}</div>`
+    `<div class="row"><div class="spec"><span class="wide">${n}</span><b>${f ? "Michroma" : "Pretendard"} ${s}</b></div><div class="sample ${f}" style="--s:${s}px">${sample}</div></div>`).join("")}</div>`
 
   const space = `<div class="cb-space">${SPACE.map((v) => `<div><i style="width:${v}px"></i><span>${v}</span></div>`).join("")}</div>`
 
   const radius = `<div class="cb-radius">${[["PANEL", "0", "0"], ["CHIP", "6", "6px"], ["BUTTON", "999", "999px"], ["ROUND", "50%", "50%"]].map(([n, v, r]) => `<div><i style="border-radius:${r}" class="${n === "ROUND" ? "sq" : ""}"></i><span class="wide">${n}</span><b>${v}</b></div>`).join("")}</div>`
 
   const surface = `<div class="cb-surface"><div class="glass cb-glass"></div><div class="cb-dots"></div>
-    <dl class="cb-dl"><dt class="wide">GLASS</dt><dd>#FFFFFF 0.6%  BLUR 6  BORDER 1  140°</dd><dt class="wide">HATCH</dt><dd>6  35%</dd><dt class="wide">DOT</dt><dd>16</dd></dl></div>`
+    <dl class="cb-dl"><dt class="wide">GLASS</dt><dd><span class="ph">#FFFFFF 0.6%</span> <span class="ph">BLUR 6</span> <span class="ph">BORDER 1</span> <span class="ph">140°</span></dd><dt class="wide">HATCH</dt><dd>6  35%</dd><dt class="wide">DOT</dt><dd>16</dd></dl></div>`
 
   const btn = (t: string, extra = "") => `<button type="button" class="cb-btn ${extra}">${t}</button>`
   const buttons = `<div class="cb-btn-grid">
@@ -117,10 +117,10 @@ export function codebook(num: Num) {
     <div class="cb-group"><div class="cb-gname wide">TOKENS</div>
       <div class="cb-grid">
         ${cell("COLOR", color, "span2")}
-        ${cell("SPACING", space)}
-        ${cell("TYPOGRAPHY", type, "span3")}
         ${cell("RADIUS", radius)}
+        ${cell("TYPOGRAPHY", type, "span3")}
         ${cell("SURFACE", surface, "span2")}
+        ${cell("SPACING", space)}
       </div>
     </div>
 
