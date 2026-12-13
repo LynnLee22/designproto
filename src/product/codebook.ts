@@ -31,6 +31,10 @@ const SPACE = [4, 8, 14, 22, 28, 48, 80]
 const DISCOVERY: [string, string][] = [
   ["DUST", "> 6°"], ["GATHERING", "± 6°"], ["LOCKED", "± 3°  0.45s"], ["FOUND", "+ 0.7s"], ["FAST", "10° / s"], ["CALM", "5° / s"], ["PROMPT", "2s"],
 ]
+// 배경음 (src/lib/music.ts 와 같은 값)
+const SOUND: [string, string][] = [
+  ["INTRO", "50%"], ["SITE", "30%"], ["FADE IN", "2s"], ["FADE OUT", "0.5s"], ["LOOP", "1:56"], ["TRACK", "leberch  Peaceful Piano"],
+]
 const LAYOUT: [string, string, number, number][] = [["WEB", "1440 × 1080", 1440, 1080], ["IPAD", "1024 × 1366", 1024, 1366], ["MOBILE", "390 × 844", 390, 844]]
 
 function mix(stops: string[], t: number) {
@@ -108,6 +112,10 @@ export function codebook(num: Num) {
   const meters = `<div class="cb-meters">${[0.2, 0.6, 1].map((v) => `<div>${meter(v)}<span>${Math.round(v * 100)}%</span></div>`).join("")}</div>`
 
   const discovery = `<div class="cb-steps">${DISCOVERY.map(([k, v]) => `<div><span class="wide">${k}</span><b>${v}</b></div>`).join("")}</div>`
+  const sound = `<div class="cb-steps cb-sound">${SOUND.map(([k, v]) => `<div><span class="wide">${k}</span><b>${v}</b></div>`).join("")}</div>`
+  const menu = `<div class="cb-menu">${[["MENU", "ORIGIN", ""], ["MENU HOVER", "ORIGIN", "hover"], ["SOUND PLAYING", "MUTE", ""], ["SOUND MUTED", "MUSIC", ""], ["REPLAY", "REPLAY SIGNAL", ""]]
+    .map(([l, t, c]) => `<div><b class="${c}">${t}</b><span class="wide">${l}</span></div>`).join("")}</div>`
+
   const layout = `<div class="cb-layout">${LAYOUT.map(([n, v, w, h]) => `<div><i style="width:${(w / 1440) * 130}px;height:${(h / 1440) * 130}px"></i><span class="wide">${n}</span><b>${v}</b></div>`).join("")}</div>`
 
   return `
@@ -132,6 +140,7 @@ export function codebook(num: Num) {
         ${cell("ARC DIAL", dial, "span2")}
         ${cell("NUMBER", numbers, "span2")}
         ${cell("METER", meters)}
+        ${cell("MENU", menu, "span3")}
       </div>
     </div>
 
@@ -139,6 +148,7 @@ export function codebook(num: Num) {
       <div class="cb-grid">
         ${cell("DISCOVERY", discovery, "span2")}
         ${cell("LAYOUT", layout)}
+        ${cell("SOUND", sound, "span3")}
       </div>
     </div>
   </section>`

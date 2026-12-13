@@ -118,6 +118,8 @@ html { scroll-behavior: smooth; }
 footer { border-top: 1px solid var(--line); }
 footer .wrap { display: flex; align-items: center; justify-content: space-between; height: 96px; font-size: 13px; color: var(--moss-dim); }
 footer .gh { color: var(--moss); }
+footer .replay { font-size: 12px; color: var(--ink-2); transition: color 180ms ease; }
+footer .replay:hover { color: var(--ink); }
 
 @media (max-width: 767px) {
   :root { --pad: 20px; }
@@ -274,12 +276,21 @@ footer .gh { color: var(--moss); }
 .cb-steps span { font-size: 9px; color: var(--ink-3); }
 .cb-steps b { font-weight: 500; font-size: 15px; white-space: nowrap; }
 .cb-steps > div:nth-child(3) b, .cb-steps > div:nth-child(4) b { color: #f77e0d; }
+.cb-steps.cb-sound { grid-template-columns: repeat(5, 1fr) 2fr; }
+.cb-steps.cb-sound > div b { color: var(--ink); }
+.cb-steps.cb-sound > div:nth-child(1) b, .cb-steps.cb-sound > div:nth-child(2) b { color: #f77e0d; }
+/* 메뉴: 위쪽 메뉴에 쓰는 글자 버튼과 상태 */
+.cb-menu { display: flex; flex-wrap: wrap; gap: 14px 48px; align-items: flex-end; }
+.cb-menu > div { display: grid; gap: 12px; justify-items: start; }
+.cb-menu b { font-family: var(--wide); font-weight: 400; font-size: 12px; color: var(--ink-2); }
+.cb-menu b.hover { color: var(--ink); }
+.cb-menu span { font-size: 9px; color: var(--ink-3); }
 
 .cb-layout { display: flex; align-items: flex-end; gap: 22px; }
 .cb-layout > div { display: grid; gap: 8px; justify-items: start; }
 .cb-layout i { display: block; box-shadow: inset 0 0 0 1px rgb(244 239 232 / 0.4); }
 .cb-layout span { font-size: 9px; color: var(--ink-3); }
-.cb-layout b { font-weight: 400; font-size: 12px; color: var(--ink-2); }
+.cb-layout b { font-weight: 400; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
 
 @media (max-width: 760px) {
   .origin { padding: 80px 0; }
@@ -297,6 +308,9 @@ footer .gh { color: var(--moss); }
   .cb-btn-grid { grid-template-columns: repeat(2, 1fr); }
   .cb-steps { grid-template-columns: repeat(2, 1fr); row-gap: 16px; }
   .cb-steps > div + div { padding-left: 0; border-left: 0; }
+  .cb-steps.cb-sound { grid-template-columns: repeat(2, 1fr); }
+  .cb-layout { gap: 14px; flex-wrap: wrap; }
+  .cb-steps.cb-sound > div:last-child { grid-column: span 2; }
   .cb-dial { grid-template-columns: 1fr; }
   .cb-dial-read input { width: 100%; }
 }

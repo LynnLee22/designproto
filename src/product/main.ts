@@ -51,12 +51,16 @@ function num(t: string, h: number, c = "#f4efe8") {
 }
 
 const app = document.getElementById("app")!
+// 인트로(LAST SIGNAL)를 처음부터 다시 보기
+const REPLAY_URL = "../signal/"
+
 app.innerHTML = `
   <header class="top"><div class="wrap">
     <a class="logo wide" href="#">TILT MONO</a>
     <nav>
       <a class="menu" href="#origin">ORIGIN</a>
       <a class="menu" href="#codebook">CODEBOOK</a>
+      <a class="menu" href="${REPLAY_URL}">REPLAY SIGNAL</a>
       <a class="btn" href="${RECORDS_URL}">기록 열기</a>
     </nav>
   </div></header>
@@ -100,6 +104,7 @@ app.innerHTML = `
 
   <footer><div class="wrap">
     <span>TILT MONO  디자인프로토타입핑 2026</span>
+    <a class="replay wide" href="${REPLAY_URL}">REPLAY SIGNAL</a>
     <a class="gh" href="https://github.com/LynnLee22/designproto" target="_blank" rel="noopener">github.com/LynnLee22/designproto</a>
   </div></footer>`
 
