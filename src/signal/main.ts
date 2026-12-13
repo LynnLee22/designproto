@@ -196,20 +196,19 @@ async function monologue() {
   if (alive(id)) play(0)
 }
 
-// 끝
+// 끝: 화면 전체를 검게 사라지게 한 뒤 제품 소개로 넘어간다 (제품 소개는 검은 화면에서 서서히 나타남)
 async function ending() {
   const id = ++run
-  app.innerHTML = `
-    <section class="scene">
-      <h1 class="title wide"></h1>
-      <a class="open fade hide" href="${NEXT_URL}" style="display:inline-flex;align-items:center;text-decoration:none">CONTINUE</a>
-    </section>`
-  await sleep(400)
+  app.style.transition = "opacity 900ms ease"
+  app.style.opacity = "0"
+  await sleep(950)
   if (!alive(id)) return
-  await fadeIn(app.querySelector(".title")!, `END OF TRANSMISSION<span class="cur"></span>`, id, 1100)
-  if (!alive(id)) return
-  await sleep(500)
-  app.querySelector(".open")!.classList.remove("hide")
+  location.href = NEXT_URL
 }
 
 idle()
+
+// 제품 소개에서 뒤로 가기로 돌아오면 검게 사라진 화면을 되살려 처음부터
+addEventListener("pageshow", (e) => {
+  if (e.persisted) { app.style.transition = "none"; app.style.opacity = "1"; idle() }
+})

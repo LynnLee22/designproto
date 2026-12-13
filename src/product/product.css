@@ -50,6 +50,10 @@ html { scroll-behavior: smooth; }
 .btn:hover { transform: scale(1.04); }
 .btn:active { transform: scale(0.95); }
 
+/* 페이지가 검은 화면에서 서서히 나타남 (인트로에서 넘어올 때 이어지는 느낌) */
+#app { animation: page-in 1200ms ease both; }
+@keyframes page-in { from { opacity: 0; } }
+
 /* 머리 */
 .top { position: absolute; left: 0; right: 0; top: 0; z-index: 5; }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 84px; }
@@ -138,6 +142,7 @@ footer .gh { color: var(--moss); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  #app { animation: none; }
   .slide, .slide.on, .slide.out { transform: none; }
 }
 
