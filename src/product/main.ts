@@ -1,5 +1,5 @@
 // TILT MONO 제품 소개 메인
-// 첫 화면: 렌더 5장이 5초마다 서서히 바뀜 (렌더가 오기 전까지는 빈 자리)
+// 첫 화면: 렌더 5장이 6초마다 서서히 바뀜
 // 키워드 3개, 기록 열기(v3 제어 화면), 아래쪽 GitHub 링크
 import "./product.css"
 import control from "./assets/control.jpg"
@@ -40,8 +40,8 @@ app.innerHTML = `
   <header class="top"><div class="wrap">
     <a class="logo wide" href="./">TILT MONO</a>
     <nav>
-      <a class="menu" href="#codebook">CODEBOOK</a>
       <a class="menu" href="#origin">ORIGIN</a>
+      <a class="menu" href="#codebook">CODEBOOK</a>
       <a class="btn" href="${RECORDS_URL}">기록 열기</a>
     </nav>
   </div></header>
@@ -51,14 +51,12 @@ app.innerHTML = `
       ? `<div class="slide" style="background-image:url(${src})"></div>`
       : `<div class="slide empty"><span>RENDER 0${i + 1}</span></div>`).join("")}
     <div class="copy"><div class="wrap">
-      <div>
-        <h1 class="wide">TILT MONO</h1>
-      </div>
       <div class="count"><div class="n wide"></div><div class="bars">${RENDERS.map((_, i) => `<button type="button" aria-label="렌더 0${i + 1} 보기"><i></i></button>`).join("")}</div></div>
     </div></div>
   </section>
 
-  <div class="wrap">
+  <div class="wrap intro">
+    <h1 class="wide">TILT MONO</h1>
     <div class="kw">
       ${KEYWORDS.map(([n, w, d]) => `<div><div class="head">${num(n, 18)}<span class="word wide">${w}</span></div><p>${d}</p></div>`).join("")}
     </div>
@@ -81,7 +79,7 @@ app.innerHTML = `
     <a class="gh" href="https://github.com/LynnLee22/designproto" target="_blank" rel="noopener">github.com/LynnLee22/designproto</a>
   </div></footer>`
 
-// 슬라이드: 5초마다 다음 장으로. 지나간 장은 살짝 왼쪽으로 밀리며 사라짐
+// 슬라이드: 6초마다 다음 장으로. 지나간 장은 살짝 왼쪽으로 밀리며 사라지고, 새 장은 0.2초 늦게 나타남
 // 아래 막대를 누르면 그 장으로 바로 넘어가고, 타이머는 처음부터 다시 셈
 const slides = [...app.querySelectorAll<HTMLElement>(".slide")]
 const bars = [...app.querySelectorAll<HTMLButtonElement>(".count .bars button")]
@@ -99,7 +97,7 @@ const show = (i: number) => {
 }
 const restart = () => {
   clearInterval(timer)
-  timer = window.setInterval(() => show((cur + 1) % slides.length), 5000)
+  timer = window.setInterval(() => show((cur + 1) % slides.length), 6000)
 }
 bars.forEach((b, k) => b.addEventListener("click", () => { if (k !== cur) show(k); restart() }))
 show(0)
