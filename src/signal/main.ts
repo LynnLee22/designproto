@@ -6,6 +6,7 @@
 // 가운데에는 v3 텔레메트리(책장) 그래픽을 작게 가져온 신호 조각이 움직인다
 import "./signal.css"
 import { phrase } from "../lib/phrase"
+import { musicButton, startMusic } from "../lib/music"
 
 const LINES: [string, string][] = [
   ["This is TARS. I do not know if this signal will reach you.", "여기는 TARS. 이 신호가 닿을지는 모르겠어요."],
@@ -91,7 +92,7 @@ async function idle() {
       <button class="open fade hide" type="button">OPEN</button>
     </section>`
   const open = app.querySelector<HTMLButtonElement>(".open")!
-  open.addEventListener("click", () => monologue())
+  open.addEventListener("click", () => { startMusic(); monologue() })
   await sleep(700)
   if (!alive(id)) return
   await fadeIn(app.querySelector(".title")!, `NEW SIGNAL DETECTED<span class="cur"></span>`, id, 1100)
@@ -120,6 +121,7 @@ async function monologue() {
   const ko = app.querySelector<HTMLElement>(".ko")!
   const step = app.querySelector<HTMLElement>(".step")!
   app.querySelector(".skip")!.addEventListener("click", (e) => { e.stopPropagation(); ending() })
+  app.append(musicButton("corner sound wide"))
   startBurst(app.querySelector("canvas")!)
 
   let line = 0   // 지금 줄 번호
@@ -216,7 +218,7 @@ function openSite() {
   document.title = "TILT MONO"
   scrollTo(0, 0)
   try { sessionStorage.setItem("tm-intro-done", "1") } catch {}
-  import("../product/main") // 소개 페이지는 검은 화면에서 서서히 나타남
+  import("../product/main") // 소개 페이지는 검은 화면에서 서서히 나타남 (배경음은 끊기지 않고 이어짐)
 }
 
 // 기록 열기(v3)에서 뒤로 가기로 돌아오면 인트로를 다시 틀지 않고 소개 페이지로

@@ -61,6 +61,9 @@ html { scroll-behavior: smooth; }
 .top nav { display: flex; align-items: center; gap: 34px; }
 .top nav a.menu { font-family: var(--wide); font-size: 12px; color: var(--ink-2); transition: color 180ms ease; }
 .top nav a.menu:hover { color: var(--ink); }
+/* 배경음 끄기 버튼: 글자가 MUTE 와 MUSIC 으로 바뀌어도 옆 메뉴가 밀리지 않게 폭 고정 */
+.top nav .sound { width: 4.6em; text-align: right; font-family: var(--wide); font-size: 12px; color: var(--ink-2); background: none; border: 0; padding: 0; cursor: pointer; transition: color 180ms ease; }
+.top nav .sound:hover { color: var(--ink); }
 
 /* 첫 화면: 렌더 5장이 5초마다 바뀜 */
 .hero { position: relative; height: 100vh; min-height: 720px; overflow: hidden; }
@@ -122,6 +125,7 @@ footer .gh { color: var(--moss); }
   .top .logo { font-size: 14px; }
   .top nav { gap: 16px; }
   .top nav a.menu { display: none; }
+  .top nav .sound { font-size: 11px; }
   .btn { height: 36px; padding: 0 16px; font-size: 13px; }
   .hero { min-height: 560px; height: 86vh; }
   .hero .copy { bottom: 36px; }
