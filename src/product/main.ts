@@ -1,5 +1,5 @@
 // TILT MONO 제품 소개 메인
-// 첫 화면: 렌더 5장이 8초마다 가림막 전환으로 바뀜
+// 첫 화면: 렌더 5장이 8초마다 서서히 바뀜
 // 키워드 3개, 기록 열기(v3 제어 화면), 아래쪽 GitHub 링크
 import "./product.css"
 import control from "./assets/control.jpg"
@@ -102,8 +102,8 @@ app.innerHTML = `
     <a class="gh" href="https://github.com/LynnLee22/designproto" target="_blank" rel="noopener">github.com/LynnLee22/designproto</a>
   </div></footer>`
 
-// 슬라이드: 8초마다 다음 장으로. 새 장이 오른쪽에서 왼쪽으로 열리며(가림막 전환) 지나간 장을 덮고,
-// 지나간 장은 그동안 왼쪽으로 살짝 밀리며 어두워진다. 보이는 동안에는 아주 천천히 확대가 풀린다
+// 슬라이드: 8초마다 다음 장으로. 지나간 장이 먼저 빠르게 사라지고, 새 장은 0.45초 뒤 서서히 나타난다
+// 보이는 동안에는 살짝 확대된 상태에서 아주 천천히 원래 크기로 돌아온다
 // 아래 막대를 누르면 그 장으로 바로 넘어가고, 타이머는 처음부터 다시 셈
 const slides = [...app.querySelectorAll<HTMLElement>(".slide")]
 const bars = [...app.querySelectorAll<HTMLButtonElement>(".count .bars button")]
