@@ -109,3 +109,7 @@
   .step { left: 20px; }
   .skip { right: 20px; bottom: 16px; height: 30px; padding: 0 14px; }
 }
+
+/* 줄바꿈은 문장과 절 사이에서만 */
+.ph { display: inline-block; }
+.en, .ko, .title { text-wrap: balance; word-break: keep-all; }

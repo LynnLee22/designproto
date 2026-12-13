@@ -4,6 +4,7 @@
 //       끝에서 밑줄 커서가 깜빡인 뒤 영어 원문과 한국어 독백이 나온다
 // 가운데에는 v3 텔레메트리(책장) 그래픽을 작게 가져온 신호 조각이 움직인다
 import "./signal.css"
+import { phrase } from "../lib/phrase"
 
 const LINES: [string, string][] = [
   ["This is TARS. I do not know if this signal will reach you.", "여기는 TARS. 이 신호가 닿을지는 모르겠어요."],
@@ -156,8 +157,8 @@ async function monologue() {
 
     // 3) 영어 원문, 한국어 독백
     level = 0.6
-    en.textContent = eng; en.classList.remove("hide")
-    await fadeIn(ko, kor.replace(/\n/g, "<br>"), id, 900)
+    en.innerHTML = phrase(eng); en.classList.remove("hide")
+    await fadeIn(ko, phrase(kor), id, 900)
     level = 0.3
     await sleep(3000)
     if (!alive(id)) return

@@ -27,6 +27,9 @@
 }
 
 .wide { font-family: var(--wide); font-weight: 400; }
+/* 줄바꿈은 문장과 절 사이에서만 */
+.ph { display: inline-block; }
+p, h1, h2, h3 { text-wrap: balance; }
 html { scroll-behavior: smooth; }
 [id] { scroll-margin-top: 24px; }
 .wrap { max-width: 1440px; margin: 0 auto; padding: 0 var(--pad); }
@@ -57,8 +60,8 @@ html { scroll-behavior: smooth; }
 
 /* 첫 화면: 렌더 5장이 5초마다 바뀜 */
 .hero { position: relative; height: 100vh; min-height: 720px; overflow: hidden; }
-.slide { position: absolute; inset: 0; opacity: 0; transform: translateX(1.5%) scale(1.02); transition: opacity 1700ms ease, transform 2200ms cubic-bezier(0.22, 0.61, 0.36, 1); background: #0d0b0a center / cover no-repeat; }
-.slide.on { opacity: 1; transform: none; transition-delay: 200ms; }
+.slide { position: absolute; inset: 0; opacity: 0; transform: translateX(1.5%) scale(1.02); transition: opacity 600ms ease-in, transform 1600ms cubic-bezier(0.22, 0.61, 0.36, 1); background: #0d0b0a center / cover no-repeat; }
+.slide.on { opacity: 1; transform: none; transition: opacity 1500ms ease-out 450ms, transform 2400ms cubic-bezier(0.22, 0.61, 0.36, 1) 450ms; }
 .slide.out { opacity: 0; transform: translateX(-1.5%); }
 .slide.empty { display: grid; place-items: center; background: repeating-linear-gradient(45deg, rgb(244 239 232 / 0.025) 0 2px, transparent 2px 9px), #0d0b0a; }
 .slide.empty span { font-family: var(--wide); font-size: 12px; color: var(--ink-3); }
@@ -130,7 +133,7 @@ footer .gh { color: var(--moss); }
 
 /* ORIGIN */
 .origin { padding-top: 140px; text-align: center; }
-.og-body { display: grid; gap: 56px; max-width: 640px; margin: 40px auto 0; }
+.og-body { display: grid; gap: 56px; max-width: 760px; margin: 40px auto 0; }
 .og-body h3 { font-size: 15px; font-weight: 600; color: var(--moss); }
 .og-body p { margin-top: 14px; font-size: 17px; line-height: 1.85; color: var(--ink-2); }
 
