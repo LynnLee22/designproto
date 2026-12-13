@@ -81,6 +81,7 @@ button { border: 0; font: inherit; color: inherit; cursor: pointer; background: 
 .btn:hover:not(:disabled) { transform: scale(1.04); }
 .btn:active:not(:disabled) { transform: scale(0.95); filter: brightness(0.85); transition-duration: 80ms; }
 .btn:disabled { opacity: 0.35; cursor: default; }
+a.btn { text-decoration: none; }
 .btn-sm { width: auto; height: 34px; padding: 0 14px; gap: 7px; font-size: 10px; }
 
 .btn-glass, .btn-round {

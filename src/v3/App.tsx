@@ -28,6 +28,8 @@ const params = new URLSearchParams(window.location.search)
 const FORCE_PAD = params.has("pad")
 const AUTO_LIVE = params.has("live")
 const PROMPT_DELAY = 2000 // 각도가 멈춘 뒤 안내 문구가 올라오기까지
+// 제품 소개 사이트로 돌아가는 주소
+const SITE_URL = "../product/"
 const pad2 = (n: number) => String(n).padStart(2, "0")
 const getScreenLevel = (angle: number) => clamp((Math.abs(angle) - 3) / (45 - 3), 0, 1)
 
@@ -245,6 +247,7 @@ export default function App() {
       <Sky cx={596} cy={1437.6} r={385} />
 
       <At x={80} y={42} className="t-wide" style={{ fontSize: 26, letterSpacing: "0.08em" }}>{PRODUCT.name}</At>
+      <At x={756} y={40} w={142} h={48}><a className="btn btn-glass" href={SITE_URL}>제품 소개</a></At>
       <At x={908} y={40} w={192} h={48}><button className={sensorClass} onClick={onSensor}><ParticleIcon size={18} /><span>{sensorLabel}</span></button></At>
       <At x={1110} y={40} w={192} h={48}><button className="btn btn-glass" onClick={onZero} disabled={atZero}><ZeroIcon size={18} /><span>0° 맞추기</span></button></At>
       <At x={1312} y={40} w={48} h={48}><button className="btn btn-round" onClick={() => setDexOpen(true)} aria-label="도감"><DexIcon size={16} /></button></At>
@@ -301,6 +304,7 @@ export default function App() {
       <Sky cx={194.8} cy={1000.3} r={166} />
 
       <At x={16} y={62} className="t-wide" style={{ fontSize: 16.8, letterSpacing: "0.08em" }}>{PRODUCT.name}</At>
+      <At x={274} y={55} w={100} h={34} style={{ display: "flex", justifyContent: "flex-end" }}><a className="btn btn-glass btn-sm" href={SITE_URL}>제품 소개</a></At>
       <At x={16} y={100} h={34} style={{ display: "flex", gap: 8 }}>
         <button className={`${sensorClass} btn-sm`} onClick={onSensor}><ParticleIcon size={12} /><span>{sensorLabel}</span></button>
         <button className="btn btn-glass btn-sm" style={{ width: 70 }} onClick={onZero} disabled={atZero}><ZeroIcon size={12} /><span>0°</span></button>
@@ -362,6 +366,7 @@ export default function App() {
       <Sky cx={512} cy={DY + 553} r={318} />
 
       <At x={48} y={46} className="t-wide" style={{ fontSize: 26, letterSpacing: "0.08em" }}>{PRODUCT.name}</At>
+      <At x={396} y={40} w={142} h={48}><a className="btn btn-glass" href={SITE_URL}>제품 소개</a></At>
       <At x={548} y={40} w={180} h={48}><button className={sensorClass} onClick={onSensor}><ParticleIcon size={18} /><span>{sensorLabel}</span></button></At>
       <At x={738} y={40} w={180} h={48}><button className="btn btn-glass" onClick={onZero} disabled={atZero}><ZeroIcon size={18} /><span>0° 맞추기</span></button></At>
       <At x={928} y={40} w={48} h={48}><button className="btn btn-round" onClick={() => setDexOpen(true)} aria-label="도감"><DexIcon size={16} /></button></At>
