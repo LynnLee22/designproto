@@ -93,6 +93,7 @@ async function idle() {
   const open = app.querySelector<HTMLButtonElement>(".open")!
   open.addEventListener("click", () => monologue())
   await sleep(700)
+  if (!alive(id)) return
   await fadeIn(app.querySelector(".title")!, `NEW SIGNAL DETECTED<span class="cur"></span>`, id, 1100)
   if (!alive(id)) return
   await sleep(500)
@@ -101,6 +102,7 @@ async function idle() {
 }
 
 // 독백
+// 화면을 누르거나 스페이스, 엔터, 오른쪽 화살표를 누르면 지금 줄을 같은 방식으로 사라지게 하고 다음 줄로 넘어간다
 async function monologue() {
   const id = ++run
   app.innerHTML = `
@@ -117,30 +119,54 @@ async function monologue() {
   const en = app.querySelector<HTMLElement>(".en")!
   const ko = app.querySelector<HTMLElement>(".ko")!
   const step = app.querySelector<HTMLElement>(".step")!
-  app.querySelector(".skip")!.addEventListener("click", () => ending())
+  app.querySelector(".skip")!.addEventListener("click", (e) => { e.stopPropagation(); ending() })
   startBurst(app.querySelector("canvas")!)
-  await sleep(500)
 
-  for (let k = 0; k < LINES.length; k++) {
+  let line = 0   // 지금 줄 번호
+  let lineRun = 0 // 줄을 넘기면 올라가는 번호. 진행 중인 줄을 끊는 데 쓴다
+  let busy = false
+
+  const next = async () => {
+    if (busy || !alive(id)) return
+    busy = true
+    lineRun++
+    scene.classList.add("out"); await sleep(650)
+    busy = false
     if (!alive(id)) return
+    if (line < LINES.length - 1) { line++; play(line) } else ending()
+  }
+  const onClick = (e: MouseEvent) => {
+    if (!alive(id)) { app.removeEventListener("click", onClick); return }
+    if (!(e.target as HTMLElement).closest(".skip")) next()
+  }
+  const onKey = (e: KeyboardEvent) => {
+    if (!alive(id)) { removeEventListener("keydown", onKey); return }
+    if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); next() }
+  }
+  // OPEN 을 누른 클릭이 그대로 넘어와 첫 줄을 건너뛰지 않게, 듣기 시작은 첫 줄이 나올 때부터
+  setTimeout(() => { app.addEventListener("click", onClick); addEventListener("keydown", onKey) }, 0)
+
+  const play = async (k: number) => {
+    const lid = ++lineRun
+    const ok = () => alive(id) && lid === lineRun
     const [eng, kor] = LINES[k]
     step.textContent = `0${k + 1} / 0${LINES.length}`
     mo.innerHTML = ""; en.textContent = ""; en.classList.add("hide"); ko.classList.add("hide"); ko.textContent = ""
     scene.classList.remove("out")
 
     // 1) 모스 부호: 전신기처럼 리듬을 두고 타다닥 찍힌다
-    //    점 1칸, 선 2칸 동안 신호가 나가고, 글자 사이 2칸, 단어 사이 4칸 쉰다 (전체 약 3초)
+    //    점 1칸, 선 2칸 동안 신호가 나가고, 글자 사이 2칸, 단어 사이 4칸 쉰다 (전체 약 2초)
     level = 1
     const words = toMorse(eng)
     const units = words.reduce((s, w) => s + w.reduce((a, c) => a + [...c].reduce((b, m) => b + (m === "." ? 2 : 3), 0) + 2, 0) + 4, 0)
-    const u = Math.min(14, Math.max(6, 3000 / units))
+    const u = Math.min(9, Math.max(4, 2000 / units))
     const cursor = document.createElement("span"); cursor.className = "cur"
     for (const w of words) {
       const we = document.createElement("span"); we.className = "w"; mo.append(we, cursor)
       for (const c of w) {
         const ce = document.createElement("span"); ce.className = "c"; we.append(ce)
         for (const m of c) {
-          if (!alive(id)) return
+          if (!ok()) return
           const i = document.createElement("i"); i.className = m === "." ? "d hit" : "l hit"; ce.append(i)
           await sleep(u * (m === "." ? 2 : 3))
         }
@@ -148,23 +174,26 @@ async function monologue() {
       }
       await sleep(u * 4)
     }
+    if (!ok()) return
     mo.append(cursor)
 
     // 2) 다 찍힌 뒤 밑줄 커서가 깜빡이며 잠깐 멈춤
     level = 0.35
     await sleep(1300)
-    if (!alive(id)) return
+    if (!ok()) return
 
     // 3) 영어 원문, 한국어 독백
     level = 0.6
     en.innerHTML = phrase(eng); en.classList.remove("hide")
     await fadeIn(ko, phrase(kor), id, 900)
+    if (!ok()) return
     level = 0.3
     await sleep(3000)
-    if (!alive(id)) return
-    if (k < LINES.length - 1) { scene.classList.add("out"); await sleep(650) }
+    if (ok()) next()
   }
-  if (alive(id)) { scene.classList.add("out"); await sleep(650); ending() }
+
+  await sleep(500)
+  if (alive(id)) play(0)
 }
 
 // 끝
@@ -176,6 +205,7 @@ async function ending() {
       <a class="open fade hide" href="${NEXT_URL}" style="display:inline-flex;align-items:center;text-decoration:none">CONTINUE</a>
     </section>`
   await sleep(400)
+  if (!alive(id)) return
   await fadeIn(app.querySelector(".title")!, `END OF TRANSMISSION<span class="cur"></span>`, id, 1100)
   if (!alive(id)) return
   await sleep(500)

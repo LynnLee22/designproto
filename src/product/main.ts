@@ -1,5 +1,5 @@
 // TILT MONO 제품 소개 메인
-// 첫 화면: 렌더 5장이 6초마다 서서히 바뀜
+// 첫 화면: 렌더 5장이 8초마다 가림막 전환으로 바뀜
 // 키워드 3개, 기록 열기(v3 제어 화면), 아래쪽 GitHub 링크
 import "./product.css"
 import control from "./assets/control.jpg"
@@ -23,9 +23,9 @@ const KEYWORDS = [
 
 // ORIGIN: 제품 이야기 (사진 없이 글만)
 const ORIGIN = [
-  ["신호", "영화 인터스텔라의 로봇 TARS에서 출발했습니다.\nTARS는 블랙홀 안에서 데이터를 모았고,\n그 데이터는 모스 부호가 되어 지구에 닿았습니다.\n그 뒤 TARS가 구조되기까지의 시간은 | 영화에 나오지 않습니다."],
+  ["신호", "영화 인터스텔라의 로봇 TARS에서 출발했습니다.\nTARS는 블랙홀 안에서 데이터를 모았고, 그 데이터는 모스 부호가 되어 지구에 닿았습니다.\n그 뒤 TARS가 구조되기까지의 시간은 | 영화에 나오지 않습니다."],
   ["기록", "그 시간 동안 TARS가 본 것을 | 기록해 두었다면 어떨까 생각했습니다.\n그 기록은 받을 사람이 나타날 때까지 | 잠긴 채로 남아 있습니다.\nTILT MONO는 그 기록을 여는 장치입니다."],
-  ["각도", "기록은 각도로 잠겨 있습니다.\n램프를 기울이면 빛이 밝아지고,\n정해진 각도에 닿으면 | 화면에 천체 하나가 열립니다.\n다시 세우면 빛이 꺼지고 | 다음 신호를 기다립니다."],
+  ["각도", "램프를 기울이면 빛이 밝아지고, 정해진 각도에 닿으면 | 화면에 천체 하나가 열립니다.\n다시 세우면 빛이 꺼지고 | 다음 신호를 기다립니다."],
 ]
 
 // 스텐실 번호 (v3 과 같은 글자, 위 줄무늬 포함)
@@ -102,7 +102,8 @@ app.innerHTML = `
     <a class="gh" href="https://github.com/LynnLee22/designproto" target="_blank" rel="noopener">github.com/LynnLee22/designproto</a>
   </div></footer>`
 
-// 슬라이드: 6초마다 다음 장으로. 지나간 장은 살짝 왼쪽으로 밀리며 사라지고, 새 장은 0.2초 늦게 나타남
+// 슬라이드: 8초마다 다음 장으로. 새 장이 오른쪽에서 왼쪽으로 열리며(가림막 전환) 지나간 장을 덮고,
+// 지나간 장은 그동안 왼쪽으로 살짝 밀리며 어두워진다. 보이는 동안에는 아주 천천히 확대가 풀린다
 // 아래 막대를 누르면 그 장으로 바로 넘어가고, 타이머는 처음부터 다시 셈
 const slides = [...app.querySelectorAll<HTMLElement>(".slide")]
 const bars = [...app.querySelectorAll<HTMLButtonElement>(".count .bars button")]
@@ -120,7 +121,7 @@ const show = (i: number) => {
 }
 const restart = () => {
   clearInterval(timer)
-  timer = window.setInterval(() => show((cur + 1) % slides.length), 6000)
+  timer = window.setInterval(() => show((cur + 1) % slides.length), 8000)
 }
 bars.forEach((b, k) => b.addEventListener("click", () => { if (k !== cur) show(k); restart() }))
 show(0)
