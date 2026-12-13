@@ -77,13 +77,13 @@ app.innerHTML = `
   </div>
 
   <section class="wrap origin" id="origin">
-    <div class="cb-label wide">ORIGIN</div>
+    <h2 class="wide">ORIGIN</h2>
     <div class="og-body">
       ${ORIGIN.map(([h, t]) => `<div><h3>${h}</h3><p>${phrase(t)}</p></div>`).join("")}
     </div>
   </section>
 
-  ${codebook(num, KEYWORDS)}
+  ${codebook(num)}
 
   <div class="wrap next">
     <div class="glass panel">
