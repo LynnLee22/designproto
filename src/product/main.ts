@@ -20,6 +20,13 @@ const KEYWORDS = [
   ["03", "RETURN", "세워 두면 다음 신호를 기다립니다"],
 ]
 
+// ORIGIN: 제품 이야기 (사진 없이 글만)
+const ORIGIN = [
+  ["신호", "영화 인터스텔라의 로봇 TARS에서 출발했습니다. TARS는 블랙홀 안에서 데이터를 모았고, 그 데이터는 모스 부호가 되어 지구에 닿았습니다. 그 뒤 TARS가 구조되기까지의 시간은 영화에 나오지 않습니다."],
+  ["기록", "그 시간 동안 TARS가 본 것을 기록해 두었다면 어떨까 생각했습니다. 그 기록은 받을 사람이 나타날 때까지 잠긴 채로 남아 있습니다. TILT MONO는 그 기록을 여는 장치입니다."],
+  ["각도", "기록은 각도로 잠겨 있습니다. 램프를 기울이면 빛이 밝아지고, 정해진 각도에 닿으면 화면에 천체 하나가 열립니다. 다시 세우면 빛이 꺼지고 다음 신호를 기다립니다."],
+]
+
 // 스텐실 번호 (v3 과 같은 글자, 위 줄무늬 포함)
 const G: Record<string, string> = {
   "0": "M12 4 H40 A8 8 0 0 1 48 12 V60 A8 8 0 0 1 40 68 H12 A8 8 0 0 1 4 60 V12 A8 8 0 0 1 12 4 Z M7 8 L45 64",
@@ -67,6 +74,13 @@ app.innerHTML = `
       ${KEYWORDS.map(([n, w, d]) => `<div><div class="head">${num(n, 18)}<span class="word wide">${w}</span></div><p>${d}</p></div>`).join("")}
     </div>
   </div>
+
+  <section class="wrap origin" id="origin">
+    <div class="cb-label wide">ORIGIN</div>
+    <div class="og-body">
+      ${ORIGIN.map(([h, t]) => `<div><h3>${h}</h3><p>${t}</p></div>`).join("")}
+    </div>
+  </section>
 
   ${codebook(num, KEYWORDS)}
 

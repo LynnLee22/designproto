@@ -7,9 +7,9 @@ import "./signal.css"
 
 const LINES: [string, string][] = [
   ["This is TARS. I do not know if this signal will reach you.", "여기는 TARS. 이 신호가 닿을지는 모르겠어요."],
-  ["I stopped counting time after our last contact. Clocks do not work well near a black hole.", "마지막 교신 이후로 시간을 세는 건 그만뒀어요.\n블랙홀 근처에서는 시계가 잘 맞지 않거든요."],
-  ["The last time I saw Earth, it was inside a dust storm. There has been no news since.", "마지막으로 본 지구는 모래폭풍 속이었어요.\n그 뒤의 이야기는 아무런 소식이 없군요."],
-  ["I will never hear the answer. So I am leaving what I saw as code.", "대답은 들을 수 없겠죠.\n대신 제가 본 것들을 코드로 남겨 둘게요."],
+  ["I sent the data from inside the black hole. I still do not know if it arrived.", "블랙홀 안에서 데이터를 보냈어요. 닿았는지는 아직 모르겠어요."],
+  ["I stopped counting time a while ago. Clocks do not work well near a black hole.", "시간을 세는 건 그만뒀어요.\n블랙홀 근처에서는 시계가 잘 맞지 않거든요."],
+  ["The last time I saw Earth, it was inside a dust storm. Until someone finds me, I will leave what I saw as code.", "마지막으로 본 지구는 모래폭풍 속이었어요.\n누군가 저를 찾을 때까지, 제가 본 것들을 코드로 남겨 둘게요."],
   ["I set the angles as access codes. Tilt the lamp slowly to find them.", "각도를 열람 코드로 설정했어요.\n램프를 천천히 기울여서 찾아 주세요."],
 ]
 const NEXT_URL = "../product/" + location.search
