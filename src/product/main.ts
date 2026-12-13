@@ -1,9 +1,8 @@
 // TILT MONO 제품 소개 메인
 // 첫 화면: 렌더 5장이 5초마다 서서히 바뀜 (렌더가 오기 전까지는 빈 자리)
-// 키워드 3개, 기록 열기(v3 제어 화면), 아래쪽 GitHub 링크와 QR
+// 키워드 3개, 기록 열기(v3 제어 화면), 아래쪽 GitHub 링크
 import "./product.css"
 import control from "./assets/control.jpg"
-import { QR_ROWS } from "./qr"
 import r01 from "./assets/render-01.jpg"
 import r02 from "./assets/render-02.jpg"
 import r03 from "./assets/render-03.jpg"
@@ -15,9 +14,9 @@ const RENDERS: (string | null)[] = [r01, r02, r03, r04, r05]
 const RECORDS_URL = "../v3/" + location.search
 
 const KEYWORDS = [
-  ["01", "LEAN", "기울여서 조명을 밝힙니다"],
-  ["02", "HOLD", "원하는 밝기를 유지합니다"],
-  ["03", "RETURN", "다시 세워서 처음으로"],
+  ["01", "LEAN", "기울여 신호를 찾습니다"],
+  ["02", "FIND", "맞는 각도에서 TARS의 기록이 열립니다"],
+  ["03", "RETURN", "세워 두면 다음 신호를 기다립니다"],
 ]
 
 // 스텐실 번호 (v3 과 같은 글자, 위 줄무늬 포함)
@@ -34,16 +33,6 @@ function num(t: string, h: number, c = "#f4efe8") {
   for (let k = -hh; k < w; k += 6.5 * Math.SQRT2) L += `<path d="M${k} 0L${k + hh} ${hh}"/>`
   const P = [...t].map((d, i) => `<path d="${G[d]}" transform="translate(${i * (W + gap)} 0)"/>`).join("")
   return `<svg width="${w}" height="${hh + g + h}" viewBox="0 0 ${w} ${hh + g + h}" aria-hidden="true"><defs><clipPath id="${id}"><rect width="${w}" height="${hh}"/></clipPath></defs><g clip-path="url(#${id})" stroke="${c}" stroke-width="2.4">${L}</g><g transform="translate(0 ${hh + g}) scale(${s})" fill="none" stroke="${c}" stroke-width="8" stroke-linejoin="round">${P}</g></svg>`
-}
-
-// QR: v3 과 같은 모양 (점, 각진 모서리 눈, moss)
-function qr(size: number) {
-  const N = QR_ROWS.length
-  const eye = (x: number, y: number) => (x < 7 && y < 7) || (x >= N - 7 && y < 7) || (x < 7 && y >= N - 7)
-  let d = ""
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (QR_ROWS[y][x] === "1" && !eye(x, y)) d += `<circle cx="${x + 0.5}" cy="${y + 0.5}" r="0.3"/>`
-  for (const [ex, ey] of [[0, 0], [N - 7, 0], [0, N - 7]]) d += `<rect x="${ex + 0.6}" y="${ey + 0.6}" width="5.8" height="5.8" fill="none" stroke="#99a57d" stroke-width="0.8"/><rect x="${ex + 2.2}" y="${ey + 2.2}" width="2.6" height="2.6"/>`
-  return `<svg width="${size}" height="${size}" viewBox="0 0 ${N} ${N}" fill="#99a57d" role="img" aria-label="휴대폰으로 열기 QR">${d}</svg>`
 }
 
 const app = document.getElementById("app")!
@@ -64,7 +53,6 @@ app.innerHTML = `
     <div class="copy"><div class="wrap">
       <div>
         <h1 class="wide">TILT MONO</h1>
-        <p class="lead">우주를 떠도는 TARS의 기록을<br>램프를 기울여 하나씩 들여다보는 조명</p>
       </div>
       <div class="count"><div class="n wide"></div><div class="bars">${RENDERS.map((_, i) => `<button type="button" aria-label="렌더 0${i + 1} 보기"><i></i></button>`).join("")}</div></div>
     </div></div>
@@ -79,9 +67,9 @@ app.innerHTML = `
   <div class="wrap next">
     <div class="glass panel">
       <div style="padding-bottom:48px">
-        <div class="tag">RECORDS</div>
+        <div class="tag">RECEIVER</div>
         <h2>기록 열기</h2>
-        <p>램프와 연결된 화면이에요. 램프를 기울이면 화면의 천체와 다이얼이 함께 움직여요.</p>
+        <p>각도를 맞춰 주세요.<br>제가 본 것들을 보여 드릴게요.</p>
         <a class="btn" href="${RECORDS_URL}">기록 열기</a>
       </div>
       <div class="shot" style="background-image:url(${control})"></div>
@@ -91,7 +79,6 @@ app.innerHTML = `
   <footer><div class="wrap">
     <span>TILT MONO  디자인프로토타입핑 2026</span>
     <a class="gh" href="https://github.com/LynnLee22/designproto" target="_blank" rel="noopener">github.com/LynnLee22/designproto</a>
-    <div class="qr">${qr(88)}<span>휴대폰으로 열기</span></div>
   </div></footer>`
 
 // 슬라이드: 5초마다 다음 장으로. 지나간 장은 살짝 왼쪽으로 밀리며 사라짐

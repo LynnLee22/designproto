@@ -63,8 +63,7 @@
 .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgb(11 9 8 / 0.55), transparent 22%, transparent 55%, rgb(11 9 8 / 0.9)); }
 .hero .copy { position: absolute; left: 0; right: 0; bottom: 64px; z-index: 2; }
 .hero .copy .wrap { display: flex; align-items: flex-end; justify-content: space-between; }
-.hero h1 { font-size: 72px; line-height: 1.1; }
-.hero .lead { margin-top: 18px; font-size: 22px; font-weight: 500; line-height: 1.5; }
+.hero h1 { font-size: 56px; line-height: 1.1; }
 .count { text-align: right; }
 .count .n { font-family: var(--wide); font-size: 12px; color: var(--ink-2); }
 .count .bars { display: flex; gap: 2px; margin-top: 2px; margin-right: -4px; }
@@ -94,10 +93,8 @@
 
 /* 아래 */
 footer { border-top: 1px solid var(--line); }
-footer .wrap { display: flex; align-items: center; justify-content: space-between; height: 150px; font-size: 13px; color: var(--moss-dim); }
+footer .wrap { display: flex; align-items: center; justify-content: space-between; height: 96px; font-size: 13px; color: var(--moss-dim); }
 footer .gh { color: var(--moss); }
-footer .qr { display: flex; align-items: center; gap: 16px; }
-footer .qr svg { display: block; }
 
 @media (max-width: 767px) {
   :root { --pad: 20px; }
@@ -109,8 +106,7 @@ footer .qr svg { display: block; }
   .hero { min-height: 560px; height: 86vh; }
   .hero .copy { bottom: 36px; }
   .hero .copy .wrap { display: block; }
-  .hero h1 { font-size: 38px; }
-  .hero .lead { font-size: 17px; }
+  .hero h1 { font-size: 30px; }
   .count { text-align: left; margin-top: 20px; }
   .kw { grid-template-columns: 1fr; }
   .kw > div, .kw > div + div { padding: 20px 0; border-left: 0; }
