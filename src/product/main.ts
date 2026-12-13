@@ -10,7 +10,7 @@ import r04 from "./assets/render-04.jpg"
 import r05 from "./assets/render-05.jpg"
 import { codebook, bindCodebook } from "./codebook"
 import { phrase } from "../lib/phrase"
-import { musicButton } from "../lib/music"
+import { musicButton, lowerForSite } from "../lib/music"
 
 // 첫 화면 렌더 5장 (16:9 로 잘라 둔 것). 아직 없는 자리는 null
 const RENDERS: (string | null)[] = [r01, r02, r03, r04, r05]
@@ -128,4 +128,5 @@ bars.forEach((b, k) => b.addEventListener("click", () => { if (k !== cur) show(k
 show(0)
 restart()
 bindCodebook(app)
+lowerForSite()
 app.querySelector(".top nav")!.prepend(musicButton("sound"))

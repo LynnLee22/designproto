@@ -4,7 +4,9 @@
 import src from "../product/assets/music.mp3"
 
 export const ENABLED = true
-const VOLUME = 0.5
+const VOLUME = 0.5 // 인트로 볼륨 (원음의 50%)
+const SITE = 0.6  // 소개 화면으로 넘어가면 인트로 볼륨의 60% 로 줄임
+let level = VOLUME
 const KEY = "tm-muted"
 
 let audio: HTMLAudioElement | null = null
@@ -35,9 +37,9 @@ function fadeTo(target: number, ms: number, done?: () => void) {
 }
 
 function play() {
-  if (!audio) { audio = new Audio(src); audio.loop = true; audio.preload = "auto" }
+  if (!audio) { audio = new Audio(src); audio.loop = true; /* 곡이 끝나면 처음부터 반복 */ audio.preload = "auto" }
   audio.volume = 0
-  audio.play().then(() => { fadeTo(VOLUME, 2000); render() }).catch(() => render())
+  audio.play().then(() => { fadeTo(level, 2000); render() }).catch(() => render())
   render()
 }
 function stop() {
@@ -45,6 +47,12 @@ function stop() {
   const a = audio
   fadeTo(0, 500, () => { a.pause(); render() })
   setTimeout(render, 520)
+}
+
+// 소개 화면으로 넘어갈 때 볼륨을 서서히 낮춘다 (꺼져 있어도 다음에 켤 때 이 볼륨으로)
+export function lowerForSite() {
+  level = VOLUME * SITE
+  if (playing()) fadeTo(level, 1500)
 }
 
 // 사용자가 끈 적이 없으면 재생 (OPEN 클릭처럼 사용자가 누른 순간에 불러야 브라우저가 소리를 허락함)
