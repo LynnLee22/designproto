@@ -8,6 +8,7 @@ import r02 from "./assets/render-02.jpg"
 import r03 from "./assets/render-03.jpg"
 import r04 from "./assets/render-04.jpg"
 import r05 from "./assets/render-05.jpg"
+import { codebook, bindCodebook } from "./codebook"
 
 // 첫 화면 렌더 5장 (16:9 로 잘라 둔 것). 아직 없는 자리는 null
 const RENDERS: (string | null)[] = [r01, r02, r03, r04, r05]
@@ -25,6 +26,11 @@ const G: Record<string, string> = {
   "1": "M12 14 L26 4 V68",
   "2": "M4 12 A8 8 0 0 1 12 4 H40 A8 8 0 0 1 48 12 V28 A8 8 0 0 1 40 36 H12 A8 8 0 0 0 4 44 V68 H48",
   "3": "M4 4 H40 A8 8 0 0 1 48 12 V28 A8 8 0 0 1 40 36 H16 M40 36 A8 8 0 0 1 48 44 V60 A8 8 0 0 1 40 68 H4",
+  "4": "M4 4 V36 A8 8 0 0 0 12 44 H48 M38 4 V68",
+  "5": "M48 4 H4 V36 H40 A8 8 0 0 1 48 44 V60 A8 8 0 0 1 40 68 H4",
+  "6": "M46 4 H12 A8 8 0 0 0 4 12 V60 A8 8 0 0 0 12 68 H40 A8 8 0 0 0 48 60 V44 A8 8 0 0 0 40 36 H4",
+  "7": "M4 4 H40 A8 8 0 0 1 48 12 V18 L24 44 V68",
+  "8": "M12 4 H40 A8 8 0 0 1 48 12 V60 A8 8 0 0 1 40 68 H12 A8 8 0 0 1 4 60 V12 A8 8 0 0 1 12 4 Z M4 36 H48",
 }
 function num(t: string, h: number, c = "#f4efe8") {
   const W = 52, H = 72, gap = 10, vw = t.length * W + (t.length - 1) * gap, w = (h * vw) / H
@@ -61,6 +67,8 @@ app.innerHTML = `
       ${KEYWORDS.map(([n, w, d]) => `<div><div class="head">${num(n, 18)}<span class="word wide">${w}</span></div><p>${d}</p></div>`).join("")}
     </div>
   </div>
+
+  ${codebook(num, KEYWORDS)}
 
   <div class="wrap next">
     <div class="glass panel">
@@ -102,3 +110,4 @@ const restart = () => {
 bars.forEach((b, k) => b.addEventListener("click", () => { if (k !== cur) show(k); restart() }))
 show(0)
 restart()
+bindCodebook(app)
