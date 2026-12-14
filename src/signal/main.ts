@@ -208,6 +208,10 @@ async function ending() {
   openSite()
 }
 
+// 소개 페이지(글, 스타일, 렌더)를 인트로가 도는 동안 미리 받아 둔다
+const site = import("../product/main")
+site.then((m) => m.preload())
+
 let opened = false
 function openSite() {
   if (opened) return
@@ -218,7 +222,7 @@ function openSite() {
   document.title = "TILT MONO"
   scrollTo(0, 0)
   try { sessionStorage.setItem("tm-intro-done", "1") } catch {}
-  import("../product/main") // 소개 페이지는 검은 화면에서 서서히 나타남 (배경음은 끊기지 않고 이어짐)
+  site.then((m) => m.mount()) // 소개 페이지는 검은 화면에서 서서히 나타남 (배경음은 끊기지 않고 이어짐)
 }
 
 // 기록 열기(v3)에서 뒤로 가기로 돌아오면 인트로를 다시 틀지 않고 소개 페이지로

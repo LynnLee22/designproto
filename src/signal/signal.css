@@ -12,6 +12,8 @@
 }
 
 @layer base {
+  /* 인트로에서 소개로 넘어가는 순간에도 바탕이 하얗게 비치지 않게 */
+  html { background: #0b0908; }
   /* 인트로가 떠 있는 동안만 화면을 고정. 끝나면 class 를 떼고 아래 소개 페이지가 스크롤된다 */
   body.on-signal {
     height: 100%;

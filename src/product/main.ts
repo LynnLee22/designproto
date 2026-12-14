@@ -17,7 +17,7 @@ const RENDERS: (string | null)[] = [r01, r02, r03, r04, r05]
 const RECORDS_URL = "../v3/" + location.search
 
 const KEYWORDS = [
-  ["01", "LEAN", "기울여 신호를 찾습니다"],
+  ["01", "LEAN", "기울여 새로운 신호를 탐색합니다"],
   ["02", "FIND", "목표 각도에서 TARS의 기록이 열립니다"],
   ["03", "RETURN", "세워 두면 다음 신호를 기다립니다"],
 ]
@@ -50,6 +50,13 @@ function num(t: string, h: number, c = "#f4efe8") {
   return `<svg width="${w}" height="${hh + g + h}" viewBox="0 0 ${w} ${hh + g + h}" aria-hidden="true"><defs><clipPath id="${id}"><rect width="${w}" height="${hh}"/></clipPath></defs><g clip-path="url(#${id})" stroke="${c}" stroke-width="2.4">${L}</g><g transform="translate(0 ${hh + g}) scale(${s})" fill="none" stroke="${c}" stroke-width="8" stroke-linejoin="round">${P}</g></svg>`
 }
 
+// 렌더 이미지를 미리 받아 둔다
+export function preload() {
+  for (const r of RENDERS) if (r) new Image().src = r
+}
+
+// 화면에 붙이기. 인트로 페이지는 미리 불러 두었다가 인트로가 끝날 때 부른다 (흰 화면 번쩍임 방지)
+export function mount() {
 const app = document.getElementById("app")!
 // 인트로(LAST SIGNAL)를 처음부터 다시 보기
 const REPLAY_URL = "../signal/"
@@ -148,3 +155,5 @@ const reveal = new IntersectionObserver((list) => {
 }, { threshold: 0.35, rootMargin: "0px 0px -8% 0px" })
 app.querySelectorAll(".rv").forEach((el) => reveal.observe(el))
 app.querySelector(".top nav")!.prepend(musicButton("sound"))
+app.classList.add("in") // 검은 화면에서 서서히 나타남
+}
