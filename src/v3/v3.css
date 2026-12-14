@@ -82,6 +82,9 @@ button { border: 0; font: inherit; color: inherit; cursor: pointer; background: 
 .btn:active:not(:disabled) { transform: scale(0.95); filter: brightness(0.85); transition-duration: 80ms; }
 .btn:disabled { opacity: 0.35; cursor: default; }
 a.btn { text-decoration: none; }
+/* 왼쪽 위 제목: 누르면 제품 소개로 */
+a.home { color: inherit; text-decoration: none; transition: opacity 180ms ease; }
+a.home:hover { opacity: 0.7; }
 .btn-sm { width: auto; height: 34px; padding: 0 14px; gap: 7px; font-size: 10px; }
 
 .btn-glass, .btn-round {
