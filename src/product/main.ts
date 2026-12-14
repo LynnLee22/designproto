@@ -18,7 +18,7 @@ const RECORDS_URL = "../v3/" + location.search
 
 const KEYWORDS = [
   ["01", "LEAN", "기울여 신호를 찾습니다"],
-  ["02", "FIND", "맞는 각도에서 TARS의 기록이 열립니다"],
+  ["02", "FIND", "목표 각도에서 TARS의 기록이 열립니다"],
   ["03", "RETURN", "세워 두면 다음 신호를 기다립니다"],
 ]
 
